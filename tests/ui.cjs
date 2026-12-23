@@ -13,7 +13,7 @@ async function one([w,h]){
   const pg=await ctx.newPage(),name=()=>`${w}px ${pg.url().split('/').pop()}`;
   pg.on('pageerror',e=>bad.push(`${name()} エラー ${e.message}`));
   pg.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))bad.push(`${name()} ${r.status()} ${r.url()}`)});
-  const wide=async l=>{const o=await pg.evaluate(()=>{const W=document.documentElement.clientWidth,e=[...document.querySelectorAll('body *')].filter(x=>x.offsetParent&&!x.closest('svg,.katex,.katex-display,.tbl,.m1')&&x.getBoundingClientRect().right>W+1).slice(0,2).map(x=>x.className||x.tagName);return document.documentElement.scrollWidth>W+1||e.length?e.join(',')||'?':''});if(o)bad.push(`${name()} ${l} 横はみ出し ${o}`)};
+  const wide=async l=>{const o=await pg.evaluate(()=>{const W=document.documentElement.clientWidth,e=[...document.querySelectorAll('body *')].filter(x=>x.offsetParent&&!x.closest('svg,.katex,.katex-display,.tbl,.m1')&&x.getBoundingClientRect().right>W+1).concat([...document.querySelectorAll('.m1:not(.sc) .base')].filter(x=>x.offsetWidth&&!x.closest('.tbl')&&x.getBoundingClientRect().right>W-4)).slice(0,2).map(x=>x.className||x.tagName);return document.documentElement.scrollWidth>W+1||e.length?e.join(',')||'?':''});if(o)bad.push(`${name()} ${l} 横はみ出し ${o}`)};
   for(const p of ['','velocity.html','displacement.html']){await pg.goto(base+p);await wide('');if(!p)await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/index-${w}.jpg`,fullPage:true})}
   for(const c of chs){
     await pg.goto(base+'chapters/'+c);const ids=await pg.$$eval('.spread',a=>a.map(x=>x.id));
@@ -28,7 +28,7 @@ async function one([w,h]){
       }
     }
     // 記録：チェックが残り、目次に出るか
-    const id=ids[2];await pg.goto(base+'chapters/'+c+'#'+id);if(w<861)await pg.click('#nx');await pg.check(`#${id} [data-done]`);await pg.check(`#${id} [data-q]`);await pg.reload();if(w<861)await pg.click('#nx');
+    const id=ids[2];await pg.goto(base+'chapters/'+c+'#'+id);if(await pg.evaluate(()=>scrollY)>2)bad.push(`${name()} 直接開くと上が隠れる`);if(w<861)await pg.click('#nx');await pg.check(`#${id} [data-done]`);await pg.check(`#${id} [data-q]`);await pg.reload();if(w<861)await pg.click('#nx');
     if(!await pg.isChecked(`#${id} [data-done]`)||!await pg.isChecked(`#${id} [data-q]`))bad.push(`${name()} 記録が残らない`);
     const links=await pg.$$eval('a[href^="#"]',a=>a.map(x=>x.getAttribute('href').slice(1)));for(const l of links)if(!await pg.evaluate(i=>!!document.getElementById(i),l))bad.push(`${name()} 行き先なし #${l}`);
   }
