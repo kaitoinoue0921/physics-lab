@@ -3,19 +3,19 @@ from kit import *
 
 def V(F, x, y, s, c=INK, pre='', sub='', b=False):
     """ベクトルの記号。文字の上に小さな矢印を引く（x は左端）"""
-    F.t(x, y, f'{pre}${s}$' + (f'_{{{sub}}}' if sub else ''), c, 's', b=b); d = x + 10.5 * len(pre)
-    F.l(d, y - 13, d + 10, y - 13, c, 1.3, chk=False); return F.pl([(d + 7, y - 15.5), (d + 10, y - 13), (d + 7, y - 10.5)], c, 1.3, chk=False)
+    F.t(x, y, f'{pre}${s}$' + (f'_{{{sub}}}' if sub else ''), c, 's', b=b); d = x + 9.6 * len(pre)
+    F.l(d, y - 13, d + 9, y - 13, c, 1.3, chk=False); return F.pl([(d + 6, y - 15.5), (d + 9, y - 13), (d + 6, y - 10.5)], c, 1.3, chk=False)
 
 @fig('t1', 236, cap='曲がった道を進む物体。速度の矢印は、いつも道に接する向き。右は、2つの速度を同じ点から描き直したもの。先どうしを結ぶ \\(\\Delta\\vec v\\) の向きが、この間の加速度の向きになる。')
 def _(F):
     f = lambda s: (44 + 214 * s, 150 - 400 * s * (1 - s) * (.55 + .5 * s))
     F.pl([f(i / 60) for i in range(61)], SUB, 1.8, '5 4', chk=False)
-    x1, y1 = f(.2); x2, y2 = f(.74); O = (30, 206)
+    x1, y1 = f(.2); x2, y2 = f(.74); O = (60, 212)
     def tan(s, L):
         a, b = f(s - .01), f(s + .01); d = math.hypot(b[0] - a[0], b[1] - a[1]); return (b[0] - a[0]) / d * L, (b[1] - a[1]) / d * L
-    F.a(*O, x1, y1, INK, 2); V(F, 36, 146, 'r', INK, sub='1'); F.a(*O, x2, y2, INK, 2); V(F, 142, 176, 'r', INK, sub='2'); F.t(22, 222, 'O', z=13)
+    F.a(*O, x1, y1, INK, 2); V(F, 48, 164, 'r', INK, sub='1'); F.a(*O, x2, y2, INK, 2); V(F, 146, 172, 'r', INK, sub='2'); F.t(48, 224, 'O', z=13)
     u1, w1 = tan(.2, 56); u2, w2 = tan(.74, 56)
-    F.a(x1, y1, x2, y2, G, 3); V(F, 124, 88, 'r', G, 'Δ'); F.t(150, 88, '変位', G, 's', 13)
+    F.a(x1, y1, x2, y2, G, 3); V(F, 92, 128, 'r', G, 'Δ'); F.t(114, 128, '変位', G, 's', 13)
     F.a(x1, y1, x1 + u1, y1 + w1, B, 3); V(F, x1 + u1 - 26, y1 + w1 - 2, 'v', B, sub='1'); F.a(x2, y2, x2 + u2, y2 + w2, B, 3); V(F, x2 + u2 - 2, y2 + w2 - 14, 'v', B, sub='2')
     F.dot(x1, y1).dot(x2, y2)
     F.l(284, 16, 284, 222, LINE, 1.4); k = 1.15; px, py = 298, 112
