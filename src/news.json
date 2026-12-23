@@ -1,4 +1,9 @@
 [
+ {
+  "date": "12/23",
+  "text": "3章「力とつりあい・剛体」に、式がなぜ成り立つかを読む理論8見開きを追加",
+  "href": "chapters/force.html"
+ },
  {"date": "12/23", "text": "0章「物理の言葉」と、1章・2章の理論の見開きを追加", "href": "chapters/words.html"},
  {"date": "12/23", "text": "「運動方程式」に、式がなぜ成り立つかを読む理論8見開きを追加", "href": "chapters/motion.html"},
  {"date": "12/23", "text": "電磁気の4章と原子の章を追加。これで全17章がそろいました", "href": "chapters/elec.html"},
