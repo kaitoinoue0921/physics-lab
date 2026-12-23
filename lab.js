@@ -103,7 +103,8 @@ function go(d){
   if(narrow.matches){if(d>0&&side==='l')return show(cur,'r');if(d<0&&side==='r')return show(cur,'l')}
   var i=cur+d;if(i<0||i>=sp.length)return;history.pushState(null,'','#'+sp[i].id);show(i,narrow.matches&&d<0?'r':'l');
 }
-function fromHash(){var h=location.hash.slice(1),m=h.match(/^(.*)-q\d+$/),i=sp.findIndex(function(e){return e.id===(m?m[1]:h)});show(i<0?0:i,m?'r':'l');if(m){var q=D.getElementById(h);q&&q.scrollIntoView({block:'center'})}}
+/* #見開きのid か、その中の問題の id（…-q1）で開く */
+function fromHash(){var h=location.hash.slice(1),q=h&&D.getElementById(h),e=q&&q.closest('.spread'),i=sp.indexOf(e),m=e&&q!==e;show(i<0?0:i,m&&q.closest('.pg.r')?'r':'l');if(m)q.scrollIntoView({block:'center'})}
 pv.addEventListener('click',function(){go(-1)});nx.addEventListener('click',function(){go(1)});
 addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash);
 narrow.addEventListener('change',function(){show(cur,side,true)});
