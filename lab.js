@@ -25,7 +25,11 @@ function math(root){
     while(m=re.exec(t.data)){f.append(t.data.slice(i,m.index));var s=D.createElement('span');if(m[1])s.className='m1';
       eqs(m[1]?[m[1]]:cut(m[2])).forEach(function(p){var e=p.box?s.appendChild(D.createElement('span')):s;
         try{katex.render(p.x,e,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(r){e.textContent=p.x}});
-      if(!m[1])s.className='eqs';f.append(s);i=re.lastIndex}
+      i=re.lastIndex;
+      /* 式のすぐ後の「）」「。」などが、次の行の頭に来ないようにする */
+      if(m[1]){var u=t.data.slice(i).match(/^[）」』。、，．]+/),bs=s.querySelectorAll('.base');if(u&&bs.length){var c=bs[bs.length-1].appendChild(D.createElement('span'));c.className='pn';c.textContent=u[0];i+=u[0].length}}
+      else s.className='eqs';
+      f.append(s)}
     f.append(t.data.slice(i));t.replaceWith(f)});
 }
 /* 1行に並べた複数の式は、せまい画面では式ごとに段を変える */
