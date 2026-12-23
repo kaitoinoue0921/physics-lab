@@ -229,3 +229,9 @@ def chapter(lead, core, cues):
     """章のとびら。lead＝一言、core＝[(見出し, 説明)]、cues＝[(問題文の言葉, 項目id)]"""
     CH.update(lead=lead, core=core, cues=cues)
 def prob(id, q, a, k='問'): ADD.setdefault(id, []).append(dict(k=k, q=q, a=a))
+
+
+def sn(F, x0, y0, L, A, a, b, c=B, w=2.8, ph=0, sg=1, dash=None):
+    """x=a..b に正弦曲線。L 波長(px) ph 位相(rad)"""
+    n = 90; pts = [(a + (b - a) * i / n, y0 - sg * A * math.sin(2 * math.pi * (a + (b - a) * i / n - x0) / L + ph)) for i in range(n + 1)]
+    return F.path('M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts), c, w, dash=dash)
