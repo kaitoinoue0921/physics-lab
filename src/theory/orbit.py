@@ -22,15 +22,15 @@ def _(F):
 def _(F):
     F.l(200, 14, 200, 222, LINE, 1.4)
     for x, l, rot in ((84, '外から見る', 0), (290, '一緒に回って見る', 1)):
-        y, r = 168, 48; F.t(x + 10, 24, l, SUB, b=True); F.c(x, y, r, 'none', SUB, dash='5 4').dot(x, y); pts = []
-        for i in range(0, 25):
-            q = i * .1; u, w = r, r * q; pts.append((x + (u * cos(q) + w * sin(q) if rot else u), y - (-u * sin(q) + w * cos(q) if rot else w)))
-        F.pl(pts[:28 if rot else 25], B, 2.6)
-        for i in range(0, 25, 6): F.c(*pts[i], 6)
-        F.l(x, y, x + r, y, INK, 1.4); F.t(x + r - 30, y + 58, '切れた所', INK, 'm', 13)
+        y, r = 150, 56; F.t(x + 10, 24, l, SUB, b=True); F.c(x, y, r, 'none', SUB, dash='5 4').dot(x, y); pts = []
+        for i in range(0, 21):
+            q = i * .07; u, w = r, r * q; pts.append((x + (u * cos(q) + w * sin(q) if rot else u), y - (-u * sin(q) + w * cos(q) if rot else w)))
+        F.pl(pts, B, 2.6)
+        for i in range(0, 21, 5): F.c(*pts[i], 6)
+        F.l(x, y, x + r, y, INK, 1.4); F.t(x + r + 13, y + 5, '切れた所', INK, 's', 13)
 @fig('cannon', 250, cap='高い山から水平に撃つ。遅いと地面に落ち、速くすると落ちる先が遠くなる。ある速さで、落ち方が地面の丸みと同じになり、回り続ける。もっと速いと楕円になる。')
 def _(F):
-    x, y, R0 = 200, 142, 74; F.c(x, y, R0, 'soft'); F.t(x, y + 5, '地球', halo=False); r0 = R0 * 1.2; k = 1.0
+    x, y, R0 = 200, 100, 58; F.c(x, y, R0, 'soft'); F.t(x, y + 5, '地球', halo=False); r0 = R0 * 1.2; k = 1.0
     for v, c, l in ((.62, SUB, 0), (.84, SUB, 0), (1, B, 1), (1.12, A, 1)):
         px, py, vx, vy = 0., r0, v * sqrt(1 / r0), 0.; pts = [(x, y - r0)]; dt = r0**1.5 * .01; i = 0
         while i < 1100:
@@ -39,7 +39,7 @@ def _(F):
             if px * px + py * py < R0 * R0: break
             if l and i > 60 and px > 0 and pts[-2][0] < x and abs(py - r0) < 20: break
         F.pl(pts, c, 2.6 if l else 1.8, None if l else '5 4')
-    F.dot(x, y - r0, INK, 5); F.l(x, y - R0, x, y - r0, INK, 3); F.t(302, 60, '円', B, 's', b=True).t(330, 206, '楕円', A, 's', b=True)
+    F.dot(x, y - r0, INK, 5); F.l(x, y - R0, x, y - r0, INK, 3); F.t(214, 188, '円', B, 's', b=True).t(294, 196, '楕円', A, 's', b=True)
 @fig('sliver', 226, cap='短い時間 $dt$ に通る面積は、細い三角形。底辺は $r$、高さは $v\\,dt\\,\\sin\\theta$。')
 def _(F):
     s, p, q = (60, 180), (290, 150), (330, 74); F.pg([s, p, q], G, None, op=.22); F.l(*s, *p, INK, 2).d(*s, *q); F.dot(*s, A, 8).t(60, 206, '太陽', INK, z=13); F.dot(*p); F.a(*p, *q, B, 3).t(328, 112, '$v$ $dt$', B, 's'); F.t(176, 186, '$r$', INK); F.d(p[0], p[1], p[0] + 60, p[1] - 7.8); F.arc(p[0], p[1], 26, 7.4, 62.2, lab='$θ$', lr=38, z=13); F.t(140, 104, '面積 $dS$', G, b=True).l(168, 110, 236, 142, G, 1.2)
@@ -150,7 +150,7 @@ def _(F): x, y, r = 110, 116, 66; F.c(x, y, r, 'soft').dot(x, y); F.l(x, y, x, y
 @fig('g11', 190)
 def _(F): a, x, y = 150, 200, 92; b = a * sqrt(.75); sx = x - a / 2; F.el(x, y, a, b * .55, 'none', INK, 1.8); F.c(sx, y, 14, 'soft').t(sx, y + 5, '$M$', z=13, halo=False); F.c(x - a, y, 6).c(x + a, y, 6); F.a(x - a, y - 8, x - a, y - 72, B, 3).t(x - a + 10, y - 58, '$v_1$', B, 's'); F.a(x + a, y + 8, x + a, y + 30, B, 3).t(x + a + 8, y + 32, '$v_2$', B, 's'); F.dim(x - a, y + 18, sx, y + 18, '$r$', 0, 17); F.dim(sx, y + 18, x + a - 6, y + 18, '3$r$', 0, 17)
 @fig('g12', 220)
-def _(F): x, y, r = 180, 116, 78; F.c(x, y, r, 'soft'); F.d(x, y - r - 24, x, y + r + 20); F.d(x - r, y, x + r, y); F.c(x + r, y, 7); F.t(x + r + 14, y + 5, '赤道の上の物体', INK, 's', 13); F.t(x + 40, y - 8, '$R$', INK); F.arc(x, y - r - 12, 18, 200, 520 - 20, A, 2.4, arrow=True) if False else F.path(f'M{x-22} {y-r-14}Q{x} {y-r-2} {x+18} {y-r-13}', A, 2.4); F.head(x + 22, y - r - 16, 35, A); F.t(x + 34, y - r - 8, '自転', A, 's', 13)
+def _(F): x, y, r = 180, 116, 78; F.c(x, y, r, 'soft'); F.d(x, y - r - 24, x, y + r + 20); F.d(x - r, y, x + r, y); F.c(x + r, y, 7); F.t(x + r + 14, y + 5, '赤道の上の物体', INK, 's', 13); F.t(x + 40, y - 8, '$R$', INK); F.path(f'M{x-22} {y-r-14}Q{x} {y-r-2} {x+18} {y-r-13}', A, 2.4); F.head(x + 24, y - r - 17, -.55, A); F.t(x + 34, y - r - 8, '自転', A, 's', 13)
 
 def E_(k, *a, **w): X(f'ph-circ-{k}', *a, done=f'ph-circ-{k}', **w)
 E_('omega', '円周の上を回る速さ', (1, '角速度と速さの関係を言う'), None, 'ph-circ-omega#1', 'g1', '<p>中心からの距離は、いつも 0.50 m。</p>', ('周期はそのままで半径を 2 倍にすると、角速度と速さはどうなるか。', '角速度は同じ。速さは 2 倍。'),
