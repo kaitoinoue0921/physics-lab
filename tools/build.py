@@ -22,7 +22,7 @@ content = {u: json.loads((ROOT / f'src/content/{u}.json').read_text()) for u in 
 for c in content.values():
     for i in c['items']: i['title'] = re.sub(r'\$(.+?)\$', r'\\(\1\\)', i['title'])
 # 理論の見開きがある章：章 → (src/theory の名前, 理論と演習に置き換えた今までの見開き)
-THEORY = {'words': ('words', []), 'motion': ('law', ['ph-motion-law']), 'kinem': ('line', items('kinem', 'ph-kinem-resist')), 'proj': ('plane', items('proj')), 'force': ('forces', items('force'))}
+THEORY = {'words': ('words', []), 'motion': ('law', items('motion')), 'kinem': ('line', items('kinem', 'ph-kinem-resist')), 'proj': ('plane', items('proj')), 'force': ('forces', items('force'))}
 content['words'] = dict(id='ph-words', name='物理の言葉', items=[], secs=[dict(name='定義・法則・単位'), dict(name='ベクトル'), dict(name='微分と積分')])   # 0章。今までの見開きはない
 ready = [u for u in ORDER if u in THEORY or (ROOT / f'src/figs/{u}.py').exists()]
 def plain(s):
