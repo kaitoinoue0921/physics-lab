@@ -23,6 +23,8 @@ for c in content.values():
 ready = [u for u in ORDER if (ROOT / f'src/figs/{u}.py').exists()]
 def plain(s):
     s = re.sub(r'<[^>]+>|\\[()\[\]]', '', s)
+    s = re.sub(r'\\(lambda|theta|omega|phi|mu|rho|Delta|Phi)(?![a-zA-Z])', lambda m: dict(zip('lambda theta omega phi mu rho Delta Phi'.split(), 'λθωφμρΔΦ'))[m[1]], s)
+    if '\\' in s: sys.exit('題に数式の記号が残る: ' + s)
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'_(\w)', lambda m: chr(0x2080 + int(m[1])) if m[1].isdigit() else {'x': 'ₓ', 'y': 'y'}.get(m[1], m[1]), s))).strip()
 
 def head(title, desc, path, up=''):
