@@ -4,11 +4,12 @@ import re, sys
 from kit import *
 import importlib, json
 from pathlib import Path
-SP, META, FIGQ, PB = [], {}, set(), {}
+SP, META, FIGQ, PB, IT = [], {}, set(), {}, {}
 def use(ch):
     """今の章の問題と図を使えるようにする。問題は 'ph-…#n' の印で呼び出す（文も答えも今のまま）"""
     if not CH: importlib.reload(sys.modules[ch]) if ch in sys.modules else importlib.import_module(ch)
     for it in json.loads((Path(__file__).parent.parent / f'content/{ch}.json').read_text())['items']:
+        IT[it['id']] = it
         for i, x in enumerate(it['probs'] + ADD.get(it['id'], []), 1): PB[f"{it['id']}#{i}"] = (x['k'], x['q'], x['a'])
 def m(s): return re.sub(r'\$(.+?)\$', r'\\(\1\\)', re.sub(r'\$\$(.+?)\$\$', r'\\[\1\\]', s, flags=re.S))
 def V(F, x, y, s, c=INK, pre='', sub='', b=False, z=14):
@@ -36,7 +37,7 @@ def _goal(g): return f'<p class="goal"><b>できるようになること</b><i>{
 def _defs(a): return '<dl class="defs">' + ''.join(f'<div><dt>{w}<small>{s}</small></dt><dd>{d}</dd></div>' for w, s, d in a) + '</dl>'
 def _q(k, q, a): return f'<div class="cq"><p><i>{k}</i>{q}</p><details><summary>答え</summary><div class="ans">{a}</div></details></div>'
 def _chk(cs, back):
-    b = f'<a href="#{back[0]}">{back[1]}</a>' if back[0] else back[1]
+    b = f'<a href="{back[0] if ".html" in back[0] else "#" + back[0]}">{back[1]}</a>' if back[0] else back[1]
     return f'<div class="chk"><div><b>何も見ずに答える</b><small>答えられないとき → {b}</small></div>' + ''.join(_q(*c) for c in cs) + '</div>'
 def _ck(q): return f'<label class="ck"><input type="checkbox" data-q="{q}"><span>解けた</span></label>'
 def T(id, title, focus, goal, why, fig, defs, right, checks, back, left=(), mark=None, sl=True):
@@ -57,8 +58,12 @@ def X(id, title, goal, q, qid, fig, bind, guess, step, others=(), back=('', ''),
     if others:
         Rr += '<h3 class="h32">ほかの問題</h3><ol class="qs">'
         for o in others:
-            k, qq, a, i = (*PB[o], o) if isinstance(o, str) else o
+            k, qq, a, i = (('例題 ' if PB[o][0] == '例' else '練習 ') + o.split('#')[1], *PB[o][1:], o) if isinstance(o, str) else o
             FIGQ.add(i); Rr += f'<li class="q" id="{qa(i)}"><div class="q-h"><b>{k}</b>{_ck(i)}</div><div class="q-t">{qq}</div><details><summary>答え</summary><div class="ans">{a}</div></details></li>'
         Rr += '</ol>'
+    if done:   # 今までの見開きにあった式・ポイント・注意・図を、そのまま残す
+        o = IT[done]; used = L + Rr
+        fg = ''.join(f'<figure>{F.svg()}<figcaption>{c}</figcaption></figure>' for F, c in FIGS.get(done, []) if c not in used and c not in ''.join(s['L'] + s['R'] for s in SP))
+        Rr += more('この型の式と図', f'<p>{o["focus"]}</p>{o["body"]}{fg}' + (f'<p>{o["tip"]}</p>' if o['tip'] else '')) + (warn(o['warn']) if o['warn'] else '')
     Rr += end + (f'<label class="done"><input type="checkbox" data-done="{done}"><span>この見開きは理解した</span></label>' if done else '')
-    SP.append(dict(id=id, g='p', no=no, t='演習：' + title, L=L, R=Rr, m='q:' + qid))
+    SP.append(dict(id=id, g='p', no=no, t='演習：' + title, L=L, R=Rr, m='done:' + done if done else 'q:' + qid))
