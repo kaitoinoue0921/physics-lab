@@ -29,7 +29,7 @@ figure{margin:16px 0 14px}.fig{display:block;width:100%;max-width:470px;margin:0
 figcaption{font-size:14.5px;line-height:1.75;color:var(--ink);border-left:3px solid var(--ac);padding-left:12px;margin-top:6px}
 .body{font-size:15.5px}.body>.body{margin:0}.body p,.body ul{margin:8px 0}.body li{padding-left:1.1em;position:relative}.body li::before{content:"・";position:absolute;left:0}
 .katex-display{margin:10px 0!important;overflow-x:auto;overflow-y:hidden;padding:2px 0}.katex{font-size:1.08em}
-.m1 .base{margin:2px 0}.m1 .base:has(.mfrac){margin:6px 0}.m1.sc{overflow-x:auto;overflow-y:hidden;display:inline-block;max-width:100%;vertical-align:bottom;scrollbar-width:none}.m1.sc::-webkit-scrollbar{display:none}.spread{scroll-margin-top:90px}
+.m1 .katex-base{margin:2px 0}.m1 .katex-base:has(.mfrac){margin:6px 0}.m1.sc{overflow-x:auto;overflow-y:hidden;display:inline-block;max-width:100%;vertical-align:bottom;scrollbar-width:none}.m1.sc::-webkit-scrollbar{display:none}.spread{scroll-margin-top:90px}
 .tbl{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:14.5px;width:100%}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--soft)}
 .tip,.warn{font-size:14.5px;line-height:1.75;margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--soft)}.tip b:first-child,.warn b:first-child{display:block;font-size:13px}.warn{background:none;border:1.5px solid var(--red)}.warn b:first-child{color:var(--red)}.tip b:first-child{color:var(--ac)}
 /* 問題 */
@@ -61,6 +61,6 @@ ol.core{counter-reset:c;margin-bottom:8px}.open .focus{font-size:18px;margin-bot
 .meter{grid-column:1/-1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--grn)}.old{margin-top:34px;font-size:14px;color:var(--sub)}
 @media print{.bar,.pager,.chs{display:none!important}.js .spread{display:grid!important;break-after:page;box-shadow:none}}
 .news{margin-top:20px;border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:8px;background:var(--paper);padding:10px 14px}.news b{font-size:14px;color:var(--ac)}.news ul{list-style:none;margin:4px 0 0;padding:0}.news li{display:flex;gap:10px;font-size:15px;padding:3px 0}.news time{color:var(--sub);flex:none}.news a{color:var(--ink)}
-.katex-display>.katex{white-space:normal}.katex-display>.katex>.katex-html>.base{margin:4px 0}
+.katex-display>.katex{white-space:normal}.katex-display>.katex>.katex-html>.katex-base{margin:4px 0}
 .eqs{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:0 2.2em}.eqs>*{min-width:0;max-width:100%}
 .pn{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:.926em}

@@ -27,7 +27,7 @@ function math(root){
         try{katex.render(p.x,e,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(r){e.textContent=p.x}});
       i=re.lastIndex;
       /* 式のすぐ後の「）」「。」などが、次の行の頭に来ないようにする */
-      if(m[1]){var u=t.data.slice(i).match(/^[）」』。、，．]+/),bs=s.querySelectorAll('.base');if(u&&bs.length){var c=bs[bs.length-1].appendChild(D.createElement('span'));c.className='pn';c.textContent=u[0];i+=u[0].length}}
+      if(m[1]){var u=t.data.slice(i).match(/^[）」』。、，．]+/),bs=s.querySelectorAll('.katex-base');if(u&&bs.length){var c=bs[bs.length-1].appendChild(D.createElement('span'));c.className='pn';c.textContent=u[0];i+=u[0].length}}
       else s.className='eqs';
       f.append(s)}
     f.append(t.data.slice(i));t.replaceWith(f)});
@@ -39,7 +39,7 @@ function eqs(p){return p.map(function(x){return{x:x,box:p.length>1}})}
 function fit(root){
   root.querySelectorAll('.m1').forEach(function(s){
     s.classList.remove('sc');var p=s.parentNode;while(p&&getComputedStyle(p).display==='inline')p=p.parentNode;
-    var w=p.clientWidth,long=false;s.querySelectorAll('.base').forEach(function(b){if(w&&b.offsetWidth>w)long=true});
+    var w=p.clientWidth,long=false;s.querySelectorAll('.katex-base').forEach(function(b){if(w&&b.offsetWidth>w)long=true});
     if(long)s.classList.add('sc')});
 }
 D.addEventListener('toggle',function(e){fit(e.target)},true);addEventListener('resize',function(){fit(sp[cur])});

@@ -13,7 +13,7 @@ async function one([w,h]){
   const pg=await ctx.newPage(),name=()=>`${w}px ${pg.url().split('/').pop()}`;
   pg.on('pageerror',e=>bad.push(`${name()} エラー ${e.message}`));
   pg.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))bad.push(`${name()} ${r.status()} ${r.url()}`)});
-  const wide=async l=>{const o=await pg.evaluate(()=>{const W=document.documentElement.clientWidth,e=[...document.querySelectorAll('body *')].filter(x=>x.offsetParent&&!x.closest('svg,.katex,.katex-display,.tbl,.m1')&&x.getBoundingClientRect().right>W+1).concat([...document.querySelectorAll('.m1:not(.sc) .base')].filter(x=>x.offsetWidth&&!x.closest('.tbl')&&x.getBoundingClientRect().right>W-4)).slice(0,2).map(x=>x.className||x.tagName);return document.documentElement.scrollWidth>W+1||e.length?e.join(',')||'?':''});if(o)bad.push(`${name()} ${l} 横はみ出し ${o}`)};
+  const wide=async l=>{const o=await pg.evaluate(()=>{const W=document.documentElement.clientWidth,e=[...document.querySelectorAll('body *')].filter(x=>x.offsetParent&&!x.closest('svg,.katex,.katex-display,.tbl,.m1')&&x.getBoundingClientRect().right>W+1).concat([...document.querySelectorAll('.m1:not(.sc) .katex-base')].filter(x=>x.offsetWidth&&!x.closest('.tbl')&&x.getBoundingClientRect().right>W-4)).slice(0,2).map(x=>x.className||x.tagName);return document.documentElement.scrollWidth>W+1||e.length?e.join(',')||'?':''});if(o)bad.push(`${name()} ${l} 横はみ出し ${o}`)};
   for(const p of ['','velocity.html','displacement.html']){await pg.goto(base+p);await wide('');if(!p)await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/index-${w}.jpg`,fullPage:true})}
   for(const c of chs){
     await pg.goto(base+'chapters/'+c);const ids=await pg.$$eval('.spread',a=>a.map(x=>x.id));
