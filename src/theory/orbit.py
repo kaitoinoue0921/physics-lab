@@ -21,13 +21,13 @@ def _(F):
 @fig('cut', 236, cap='回っている球の糸が切れた。外から見ると、切れた瞬間の速度のまま、接線の向きへまっすぐ進む。一緒に回る人からは、外へそれていくように見える。')
 def _(F):
     F.l(200, 14, 200, 222, LINE, 1.4)
-    for x, l, rot in ((84, '外から見る', 0), (290, '一緒に回って見る', 1)):
+    for x, l, rot in ((76, '外から見る', 0), (276, '一緒に回って見る', 1)):
         y, r = 150, 56; F.t(x + 10, 24, l, SUB, b=True); F.c(x, y, r, 'none', SUB, dash='5 4').dot(x, y); pts = []
         for i in range(0, 21):
             q = i * .07; u, w = r, r * q; pts.append((x + (u * cos(q) + w * sin(q) if rot else u), y - (-u * sin(q) + w * cos(q) if rot else w)))
         F.pl(pts, B, 2.6)
         for i in range(0, 21, 5): F.c(*pts[i], 6)
-        F.l(x, y, x + r, y, INK, 1.4); F.t(x + r + 13, y + 5, '切れた所', INK, 's', 13)
+        F.l(x, y, x + r, y, INK, 1.4); F.t(x + r + 10, y - 12 if rot else y + 5, '切れた所', INK, 's', 13)
 @fig('cannon', 250, cap='高い山から水平に撃つ。遅いと地面に落ち、速くすると落ちる先が遠くなる。ある速さで、落ち方が地面の丸みと同じになり、回り続ける。もっと速いと楕円になる。')
 def _(F):
     x, y, R0 = 200, 100, 58; F.c(x, y, R0, 'soft'); F.t(x, y + 5, '地球', halo=False); r0 = R0 * 1.2; k = 1.0
