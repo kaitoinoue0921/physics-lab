@@ -25,7 +25,7 @@ def _(F):
     for x0, l, up, c in ((10, '滑り下りる', 0, '$g$(sin $θ$ − $μ\'$cos $θ$)'), (212, '滑り上がる', 1, '$g$(sin $θ$ ＋ $μ\'$cos $θ$)')):
         F.t(x0 + 88, 22, l, SUB, b=True); S = F.slope(x0, 186, 192, 30, lab=''); F.box(*S(106), 44, 28, '', 30)
         x1, y1 = S(100 if up else 112, 44); x2, y2 = S(140 if up else 72, 44); F.a(x1, y1, x2, y2, B, 3).t(x2 + (2 if up else -6), y2 - 8, '$v$', B)
-        x1, y1 = S(84, 14); x2, y2 = S(38, 14); F.a(x1, y1, x2, y2, A, 3); F.t(x0 + 62, y2 - 24, '$mg$ sin $θ$', A, 'e' if False else 'm', z=13)
+        x1, y1 = S(84, 14); x2, y2 = S(38, 14); F.a(x1, y1, x2, y2, A, 3); F.t(x0 + 30, y2 - 18, '$mg$ sin $θ$', A, z=13)
         if up: x1, y1 = S(98, 4); x2, y2 = S(64, -8); x1, y1 = S(92, -8); F.a(x1, y1, x2, y2, R, 3).t(x2 + 26, y2 + 16, '$μ\'N$', R)
         else: x1, y1 = S(128, 4); x2, y2 = S(162, 4); F.a(x1, y1, x2, y2, R, 3).t(x2 - 2, y2 - 10, '$μ\'N$', R)
         F.t(x0 + 92, 224, c, INK, b=True, z=13)
