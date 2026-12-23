@@ -1,8 +1,16 @@
 """理論と演習の見開きを書くための部品。式は $…$（文中）と $$…$$（独立）。図は @fig('名前', 高さ, cap=…)
 T(…)＝理論の見開き、X(…)＝演習の見開き。右ページは部品（eq, p, steps, unit, scope, lim, warn, adv, tbl, more, pic）を並べる"""
-import re
+import re, sys
 from kit import *
-SP, META, FIGQ = [], {}, set()
+import importlib, json
+from pathlib import Path
+SP, META, FIGQ, PB = [], {}, set(), {}
+def use(ch):
+    """今の章の問題と図を使えるようにする。問題は 'ph-…#n' の印で呼び出す（文も答えも今のまま）"""
+    if ch in sys.modules: importlib.reload(sys.modules[ch])
+    else: importlib.import_module(ch)
+    for it in json.loads((Path(__file__).parent.parent / f'content/{ch}.json').read_text())['items']:
+        for i, x in enumerate(it['probs'] + ADD.get(it['id'], []), 1): PB[f"{it['id']}#{i}"] = (x['k'], x['q'], x['a'])
 def m(s): return re.sub(r'\$(.+?)\$', r'\\(\1\\)', re.sub(r'\$\$(.+?)\$\$', r'\\[\1\\]', s, flags=re.S))
 def V(F, x, y, s, c=INK, pre='', sub='', b=False, z=14):
     """ベクトルの記号。文字の上に小さな矢印（x は左端）"""
@@ -36,15 +44,16 @@ def T(id, title, focus, goal, why, fig, defs, right, checks, back, left=(), mark
     if sl: left = [*left, *[r for r in right if r.startswith('<div class="two"><b>成り')]]; right = [r for r in right if not r.startswith('<div class="two"><b>成り')]
     mark = mark or f"ph-{META['id']}-{id}"; no = sum(s['g'] == 'u' for s in SP) + 1
     L = _hd(no, f"{META['name']}　理論", title) + f'<p class="focus">{focus}</p>' + _goal(goal) + f'<p class="need"><b>なぜ要るか</b>{why}</p>' + pic(fig) + _defs(defs) + ''.join(left)
-    Rr = ''.join(right) + _chk(checks, back) + f'<label class="done"><input type="checkbox" data-done="{mark}"><span>この見開きは覚えた</span></label>'
+    Rr = ''.join(right) + _chk(checks, back) + f'<label class="done"><input type="checkbox" data-done="{mark}"><span>何も見ずに答えられた</span></label>'
     SP.append(dict(id=id, g='u', no=no, t=title, L=L, R=Rr, m='done:' + mark))
 def X(id, title, goal, q, qid, fig, bind, guess, step, others=(), back=('', '')):
-    no = sum(s['g'] == 'p' for s in SP) + 1; FIGQ.add(qid)
+    no = sum(s['g'] == 'p' for s in SP) + 1; FIGQ.add(qid); q = q or PB[qid][1]
     L = _hd(no, f"{META['name']}　演習", title) + _goal(goal) + f'<div class="qbox"><b>問題</b>{q}</div>' + pic(fig) + f'<div class="bind"><b>束縛条件（動ける向きを決めるもの）</b>{bind}</div>' + _chk([('予想する',) + guess], back)
     Rr = '<h3>段階を追って解く</h3>' + ''.join(f'<details class="st"><summary><i>{i + 1}</i>{a}</summary><div class="ans">{b}</div></details>' for i, (a, b) in enumerate(step)) + f'<div class="q-h one">{_ck(qid)}</div>'
     if others:
         Rr += '<h3 class="h32">ほかの問題</h3><ol class="qs">'
-        for k, qq, a, i in others:
+        for o in others:
+            k, qq, a, i = (*PB[o], o) if isinstance(o, str) else o
             FIGQ.add(i); Rr += f'<li class="q"><div class="q-h"><b>{k}</b>{_ck(i)}</div><div class="q-t">{qq}</div><details><summary>答え</summary><div class="ans">{a}</div></details></li>'
         Rr += '</ol>'
     SP.append(dict(id=id, g='p', no=no, t='演習：' + title, L=L, R=Rr, m='q:' + qid))

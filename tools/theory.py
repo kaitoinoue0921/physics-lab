@@ -8,7 +8,7 @@ def plain(t):
     t = re.sub(r'[$\\]|<[^>]+>', '', t); assert '{' not in t, t; return html.escape(t)
 def build(ch):
     import kit, dsl
-    kit.FIGS.clear(); dsl.SP.clear(); dsl.META.clear(); dsl.FIGQ.clear(); importlib.import_module(ch); M = dsl.META
+    kit.FIGS.clear(); dsl.SP.clear(); dsl.META.clear(); dsl.FIGQ.clear(); dsl.PB.clear(); kit.ADD.clear(); importlib.import_module(ch); M = dsl.META
     bad = [f'{k}: {b}' for k, L in kit.FIGS.items() for F, _ in L for b in F.lint()]
     S = ''.join(f'<section class="spread" id="{s["id"]}" data-g="{s["g"]}" data-no="{s["no"]}" data-title="{plain(s["t"])}" data-mark="{s["m"]}"><div class="pg l">{s["L"]}</div><div class="pg r">{s["R"]}</div></section>' for s in dsl.SP)
     S = dsl.m(S); u = [s for s in dsl.SP if s['g'] == 'u']; x = [s for s in dsl.SP if s['g'] == 'p']
