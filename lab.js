@@ -23,9 +23,26 @@ function math(root){
   a.forEach(function(t){
     var f=D.createDocumentFragment(),re=/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,i=0,m;
     while(m=re.exec(t.data)){f.append(t.data.slice(i,m.index));var s=D.createElement('span');if(m[1])s.className='m1';
-      try{katex.render(m[1]||m[2],s,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(e){s.textContent=m[0]}f.append(s);i=re.lastIndex}
+      eqs(m[1]?[m[1]]:cut(m[2])).forEach(function(p){var e=p.box?s.appendChild(D.createElement('span')):s;
+        try{katex.render(p.x.replace(/(\d)\s*\\times\s*(?=10\^)/g,'$1{\\,\\times\\,}'),e,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(r){e.textContent=p.x}});
+      i=re.lastIndex;
+      /* 式のすぐ後の「）」「。」などが、次の行の頭に来ないようにする */
+      if(m[1]){var u=t.data.slice(i).match(/^[）」』。、，．]+/),bs=s.querySelectorAll('.katex-base');if(u&&bs.length){var c=bs[bs.length-1].appendChild(D.createElement('span'));c.className='pn';c.textContent=u[0];i+=u[0].length}}
+      else s.className='eqs';
+      f.append(s)}
     f.append(t.data.slice(i));t.replaceWith(f)});
 }
+/* 1行に並べた複数の式は、せまい画面では式ごとに段を変える */
+function cut(x){var p=x.split(/,?\s*\\qquad|,\s*\\quad/);return p.every(function(y){return y.trim()&&!/\\(begin|end|left|right)\b/.test(y.replace(/\\left[\s\S]*?\\right/g,''))&&y.split('{').length===y.split('}').length})?p:[x]}
+function eqs(p){return p.map(function(x){return{x:x,box:p.length>1}})}
+/* 行に入りきらない長い式だけ、横に送れる箱にする */
+function fit(root){
+  root.querySelectorAll('.m1').forEach(function(s){
+    s.classList.remove('sc');var p=s.parentNode;while(p&&getComputedStyle(p).display==='inline')p=p.parentNode;
+    var w=p.clientWidth,long=false;s.querySelectorAll('.katex-base').forEach(function(b){if(w&&b.offsetWidth>w)long=true});
+    if(long)s.classList.add('sc')});
+}
+D.addEventListener('toggle',function(e){fit(e.target)},true);addEventListener('resize',function(){fit(sp[cur])});
 /* 記録 */
 function sync(){done=get(DONE,{});var q=get(Q,{});$$('[data-done]').forEach(function(c){c.checked=!!done[c.dataset.done]});$$('[data-q]').forEach(function(c){c.checked=!!q[c.dataset.q]});$$('.toc a').forEach(function(a){a.classList.toggle('ok',!!done[a.dataset.i])})}
 D.addEventListener('change',function(e){var c=e.target,k=c.dataset.done?DONE:c.dataset.q?Q:0;
@@ -36,7 +53,7 @@ window.addEventListener('storage',sync);
 var cur=0,side='l',narrow=matchMedia('(max-width:860px)'),pv=D.getElementById('pv'),nx=D.getElementById('nx'),wh=D.getElementById('where');
 $$('.pg.r').forEach(function(r){r.dataset.t=r.parentNode.dataset.title});
 function show(i,s,quiet){
-  cur=i;side=s||'l';sp.forEach(function(e,j){e.classList.toggle('on',j===i)});sp[i].dataset.side=side;math(sp[i]);
+  cur=i;side=s||'l';sp.forEach(function(e,j){e.classList.toggle('on',j===i)});sp[i].dataset.side=side;math(sp[i]);fit(sp[i]);
   var end=i===sp.length-1&&(!narrow.matches||side==='r');pv.disabled=i===0&&(!narrow.matches||side==='l');nx.disabled=end;
   nx.textContent=narrow.matches&&side==='l'&&i>1?'解く →':'次へ →';
   wh.innerHTML='<b></b>'+(i+1)+' / '+sp.length+(narrow.matches?(side==='l'?'　見る':'　解く'):'');wh.firstChild.textContent=sp[i].dataset.title;
