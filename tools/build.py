@@ -18,8 +18,12 @@ PATTERN = {'kinem': 'kin', 'proj': 'kin', 'force': 'force', 'motion': 'force', '
 ORDER = [u for f in FIELDS for u in f[3]]
 FIELD = {u: f for f in FIELDS for u in f[3]}
 content = {u: json.loads((ROOT / f'src/content/{u}.json').read_text()) for u in ORDER}
+for c in content.values():
+    for i in c['items']: i['title'] = re.sub(r'\$(.+?)\$', r'\\(\1\\)', i['title'])
 ready = [u for u in ORDER if (ROOT / f'src/figs/{u}.py').exists()]
-plain = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>|\\[()\[\]]', '', s))).strip()
+def plain(s):
+    s = re.sub(r'<[^>]+>|\\[()\[\]]', '', s)
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'_(\w)', lambda m: chr(0x2080 + int(m[1])) if m[1].isdigit() else {'x': 'ₓ', 'y': 'y'}.get(m[1], m[1]), s))).strip()
 
 def head(title, desc, path, up=''):
     return f'''<!doctype html>

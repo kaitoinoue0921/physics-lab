@@ -39,7 +39,7 @@ function show(i,s,quiet){
   cur=i;side=s||'l';sp.forEach(function(e,j){e.classList.toggle('on',j===i)});sp[i].dataset.side=side;math(sp[i]);
   var end=i===sp.length-1&&(!narrow.matches||side==='r');pv.disabled=i===0&&(!narrow.matches||side==='l');nx.disabled=end;
   nx.textContent=narrow.matches&&side==='l'&&i>1?'解く →':'次へ →';
-  wh.innerHTML='<b></b>'+(i+1)+' / '+sp.length+(narrow.matches?(side==='l'?'　左':'　右'):'');wh.firstChild.textContent=sp[i].dataset.title;
+  wh.innerHTML='<b></b>'+(i+1)+' / '+sp.length+(narrow.matches?(side==='l'?'　見る':'　解く'):'');wh.firstChild.textContent=sp[i].dataset.title;
   if(i>1)set('physics-lab:last',{u:B.dataset.ch+'.html#'+sp[i].id,t:sp[i].dataset.title});
   if(!quiet)window.scrollTo(0,0);
 }

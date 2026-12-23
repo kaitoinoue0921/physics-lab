@@ -22,8 +22,8 @@ async function one([w,h]){
         await wide(ids[i]+s);
         const st=await pg.evaluate(()=>{const o=document.querySelector('.spread.on');return{id:o.id,err:o.querySelectorAll('.katex-error').length,raw:/\\[(\[]/.test(o.textContent.replace(/<annotation[\s\S]*?<\/annotation>/g,'')),cut:[...o.querySelectorAll('.m1')].filter(x=>x.offsetParent&&x.scrollWidth>x.clientWidth+2).length,H:document.documentElement.scrollHeight}});
         if(st.id!==ids[i])bad.push(`${name()} めくり順 ${st.id}≠${ids[i]}`);if(st.err)bad.push(`${name()} 数式エラー ${st.err}`);if(st.raw)bad.push(`${name()} 描かれていない数式`);
-        if(SHOT.includes('all')||SHOT.includes(ids[i])||(i<2&&SHOT.includes(c.slice(0,-5)))){await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/${ids[i]}-${w}${s}.jpg`,fullPage:true})}
-        if(s==='r'||w>860){const n=await pg.$$eval('.spread.on details',a=>{a.forEach(x=>x.open=true);return a.length});if(n)await wide(ids[i]+' 答え');if(SHOT.includes('ans'))await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/${ids[i]}-${w}${s}-ans.jpg`,fullPage:true})}
+        if(SHOT.includes('all')||SHOT.includes(ids[i])||(i<2&&SHOT.includes(c.slice(0,-5)))){await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/${ids[i]}-${w}${s}.jpg`,fullPage:!SHOT.includes('view')})}
+        if(s==='r'||w>860){const n=await pg.$$eval('.spread.on details',a=>{a.forEach(x=>x.open=true);return a.length});if(n)await wide(ids[i]+' 答え');if(SHOT.includes('ans')&&(SHOT.includes(ids[i])||SHOT.includes('all')||SHOT.includes(c.slice(0,-5))))await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/${ids[i]}-${w}${s}-ans.jpg`,fullPage:true})}
         if(!(i===ids.length-1&&(s==='r'||w>860)))await pg.click('#nx');
       }
     }

@@ -33,7 +33,7 @@ def runs(s):
         else: out.append((c, it, ''))
         i += 1
     return out
-def cw(c): return .85 if c == '½' else 1.0 if unicodedata.east_asian_width(c) in 'FWA' and c not in '−×÷°θαβγλμωρφπΔΩνεστ·′' else (.32 if c in " .,:;|il'" else .57)
+def cw(c): return .95 if c in '½×÷' else .8 if c == '−' else 1.0 if unicodedata.east_asian_width(c) in 'FWA' and c not in '−×÷°θαβγλμωρφπΔΩνεστ·′' else (.32 if c in " .,:;|il'" else .57)
 def tw(s, size): return sum(sum(cw(c) for c in t) * size * (.72 if p else 1) for t, _, p in runs(s))
 
 class Fig:

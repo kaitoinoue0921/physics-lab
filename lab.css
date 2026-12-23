@@ -1,9 +1,9 @@
 /* Physics Lab 共通の見た目。色の名前（--red など）は図の中でも使う */
 :root{--bg:#f3f0e8;--paper:#fffdf8;--figbg:#fffdf8;--ink:#1d2b3a;--sub:#62707d;--line:#dcd8cc;--body:#e3ebf3;--soft:#eef0ea;
---red:#c2412d;--blue:#2563a8;--amb:#a86200;--grn:#2c7a4b;--pur:#6b4aa3;--ac:#1f4e79;--acs:#e4ecf4;--hl:#fdf3cf;color-scheme:light}
+--red:#c2412d;--blue:#2563a8;--amb:#a86200;--grn:#2c7a4b;--pur:#6b4aa3;--ac:#1f4e79;--acs:#e4ecf4;--hl:#fdf6dc;--mk:#f7d774;color-scheme:light}
 [data-field=heat]{--ac:#a63d24;--acs:#f7e6e0}[data-field=wave]{--ac:#11695f;--acs:#dff0ec}[data-field=elec]{--ac:#8a5a00;--acs:#f6ecd5}[data-field=atom]{--ac:#5b3f96;--acs:#ebe5f6}
 [data-theme=dark]{--bg:#0f151c;--paper:#18212b;--figbg:#18212b;--ink:#e6ebef;--sub:#9ba9b5;--line:#2e3b48;--body:#2a3a4b;--soft:#222d38;
---red:#ff8d78;--blue:#7db8f5;--amb:#f0b357;--grn:#74cf98;--pur:#bfa3f2;--ac:#8fc0ee;--acs:#223444;--hl:#3a341d;color-scheme:dark}
+--red:#ff8d78;--blue:#7db8f5;--amb:#f0b357;--grn:#74cf98;--pur:#bfa3f2;--ac:#8fc0ee;--acs:#223444;--hl:#2f2b1b;--mk:#7a6418;color-scheme:dark}
 [data-theme=dark] [data-field=heat]{--ac:#f3a08a;--acs:#3a2620}[data-theme=dark] [data-field=wave]{--ac:#7fd6c8;--acs:#1c3532}[data-theme=dark] [data-field=elec]{--ac:#eebd62;--acs:#382d17}[data-theme=dark] [data-field=atom]{--ac:#c5aef5;--acs:#2e2741}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-wrap:anywhere}
@@ -24,7 +24,7 @@ a{color:var(--ac)}h1,h2,h3,h4,p,ol,ul,figure{margin:0;padding:0}ol,ul{list-style
 h1,h2{font-size:clamp(20px,2.1vw,25px);line-height:1.4}h3{font-size:15px;color:var(--ac);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--ac)}
 .tier{font:600 11.5px/1.6 inherit;font-style:normal;padding:1px 7px;border-radius:4px;margin-left:8px;white-space:nowrap;border:1px solid var(--line);color:var(--sub)}.tier.must{color:var(--ac);border-color:var(--ac)}
 .focus{background:var(--acs);border-radius:8px;padding:10px 14px;font-weight:600;line-height:1.75}
-figure{margin:16px 0 14px}.fig{display:block;width:100%;max-width:560px;margin:0 auto;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+figure{margin:16px 0 14px}.fig{display:block;width:100%;max-width:470px;margin:0 auto;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
 .fig .i{font-family:KaTeX_Math,"Times New Roman",serif;font-style:italic}.fig .h{paint-order:stroke;stroke:var(--figbg);stroke-width:4px;stroke-linejoin:round}
 figcaption{font-size:14.5px;line-height:1.75;color:var(--ink);border-left:3px solid var(--ac);padding-left:12px;margin-top:6px}
 .body{font-size:15.5px}.body>.body{margin:0}.body p,.body ul{margin:8px 0}.body li{padding-left:1.1em;position:relative}.body li::before{content:"・";position:absolute;left:0}
@@ -40,6 +40,7 @@ input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ac);flex
 details summary{cursor:pointer;list-style:none;display:block;border:1px dashed var(--ac);border-radius:8px;padding:8px 14px;color:var(--ac);font-weight:700;font-size:14px}
 summary::-webkit-details-marker{display:none}summary::after{content:"を見る";font-weight:400}details[open] summary{border-style:solid;border-radius:8px 8px 0 0}details[open] summary::after{content:"を閉じる"}
 .ans{background:var(--hl);border:1px solid var(--ac);border-top:0;border-radius:0 0 8px 8px;padding:12px 14px;font-size:15px}
+.ans b{background:linear-gradient(transparent 62%,var(--mk) 62%)}
 .done{margin-top:16px;width:100%;justify-content:center;border:1.5px solid var(--ac);border-radius:8px;padding:8px;color:var(--ac);font-weight:700;font-size:15px}.done:has(:checked){background:var(--ac);color:var(--paper)}
 /* 章のとびら */
 .core{counter-reset:c;margin-bottom:8px}.open .focus{font-size:18px;margin-bottom:20px}.core li{counter-increment:c;padding:10px 0 10px 40px;position:relative}.core li::before{content:counter(c);position:absolute;left:0;top:12px;width:27px;height:27px;border-radius:50%;border:1.5px solid var(--ac);color:var(--ac);font:700 14px/24px ui-serif,Georgia,serif;text-align:center}.core p{font-size:15px;line-height:1.75}
