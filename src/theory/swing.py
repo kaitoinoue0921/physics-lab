@@ -18,7 +18,7 @@ def _(F):
 @fig('bob', 250, cap='重力を、糸の向きと、円弧に沿う向きに分ける。引き戻すのは、円弧に沿う成分だけ。')
 def _(F):
     x0, y0, L = 170, 22, 170; t = math.radians(32); x, y = x0 + L * sin(t), y0 + L * cos(t); W = 60; F.floor(120, 220, y0, up=True); F.d(x0, y0, x0, y0 + L + 20); F.l(x0, y0, x, y, INK, 1.8); F.arc(x0, y0, L, 236, 308, LINE, 2, dash='5 4'); F.arc(x0, y0, 40, 270, 302, lab='$θ$', lr=56); F.t(226, 98, '$l$', INK, 's')
-    F.a(x, y, x - 50 * sin(t), y - 50 * cos(t), R, 3).t(x - 14, y - 46, '$T$', R, 's'); F.a(x, y, x, y + W, R, 3).t(x + 8, y + W - 2, '$mg$', R, 's'); ex, ey = x - W * sin(t) * cos(t), y + W * sin(t) * sin(t); F.a(x, y, ex, ey, A, 3.2); F.d(ex, ey, x, y + W); F.t(ex - 8, ey + 14, '$mg$ sin $θ$', A, 'e'); F.c(x, y, 9)
+    F.a(x, y, x - 50 * sin(t), y - 50 * cos(t), R, 3).t(x - 14, y - 46, '$T$', R, 's'); F.a(x, y, x, y + W, R, 3).t(x + 8, y + W - 2, '$mg$', R, 's'); ex, ey = x - W * sin(t) * cos(t), y + W * sin(t) * sin(t); F.a(x, y, ex, ey, A, 3.2); F.d(ex, ey, x, y + W); F.t(ex + 6, ey + 24, '$mg$ sin $θ$', A, 'e'); F.c(x, y, 9)
 @fig('valley', 236, cap='全エネルギー（横の線）は一定。$x$ が中心に近いほど、運動エネルギーの分が大きい。')
 def _(F):
     p = Plot(F, (50, 34, 356, 192), (-1.25, 1.25), (0, 1.3), '$x$', 'エネルギー', xt=[(-1, '−$A$'), (0, '0'), (1, '$A$')]); p.f(lambda x: x * x, -1.1, 1.1, G, 3).f(lambda x: 1 - x * x, -1, 1, B, 3); p.pl([(-1.1, 1), (1.1, 1)], INK, 2.2); d = sqrt(.5); F.d(p.X(d), p.Y(0), p.X(d), p.Y(.5)); p.dot(d, .5); F.t(p.X(1.02), p.Y(.66), '位置', G, 's', b=True).t(p.X(-.3), p.Y(.68), '運動', B, b=True); F.t(p.X(d), 208, '0.71$A$', INK, z=13)
