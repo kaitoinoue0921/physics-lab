@@ -70,7 +70,7 @@ function show(i,s,quiet){
   cur=i;side=s||'l';sp.forEach(function(e,j){e.classList.toggle('on',j===i)});sp[i].dataset.side=side;math(sp[i]);fit(sp[i]);
   var end=i===sp.length-1&&(!narrow.matches||side==='r');pv.disabled=i===0&&(!narrow.matches||side==='l');nx.disabled=end;
   if(!L.nav)nx.textContent=narrow.matches&&side==='l'&&i>1?'解く →':'次へ →';
-  wh.innerHTML='<b></b>'+(i+1)+' / '+sp.length+(narrow.matches?(side==='l'?'　見る':'　解く'):'');wh.firstChild.textContent=sp[i].dataset.title;
+  wh.innerHTML='<b></b>'+(i+1)+' / '+sp.length+(narrow.matches&&(!L.nav||sp[i].querySelector('.pg.r .q'))?(side==='l'?'　見る':'　解く'):'');wh.firstChild.textContent=sp[i].dataset.title;
   if(L.nav)frame();
   if(i>1)set(LAST,{u:B.dataset.ch+'.html#'+sp[i].id,t:sp[i].dataset.title});
   if(!quiet)window.scrollTo(0,0);
@@ -94,13 +94,11 @@ function strip(){
   var c=box.querySelector('[aria-current]');if(c)box.scrollLeft=c.offsetLeft-box.clientWidth/2}
 /* 次にやる所：印が付いていない見開きを、必須から順に出す */
 function todo(){
-  var box=D.getElementById('todo');if(!box)return;var R={must:0,core:1,skip:2},M=all();box.textContent='';
-  $$('.tabs a').forEach(function(t){
-    var left=sp.filter(function(x){if(x.dataset.g!==t.dataset.g)return false;
-      return [].some.call(x.querySelectorAll('input[data-m]'),function(c){var r=ref(c);return !M[r[0]][r[1]]})});
-    left.sort(function(a,b){return (R[a.dataset.tier]||0)-(R[b.dataset.tier]||0)});
-    var li=D.createElement('li'),b=D.createElement('b');b.textContent=t.dataset.name;li.append(b);
-    if(left[0]){var a=D.createElement('a');a.href='#'+left[0].id;a.textContent=left[0].dataset.title;li.append(a)}else li.append('全部に印が付いています');box.append(li)})}
+  var R={must:0,core:1,skip:2},M=all();
+  $$('[data-next]').forEach(function(box){
+    var left=sp.filter(function(x){return x.dataset.g===box.dataset.next&&[].some.call(x.querySelectorAll('input[data-m]'),function(c){var r=ref(c);return !M[r[0]][r[1]]})});
+    left.sort(function(a,b){return (R[a.dataset.tier]||0)-(R[b.dataset.tier]||0)});box.textContent='';
+    if(left[0]){var a=D.createElement('a');a.href='#'+left[0].id;a.textContent=left[0].dataset.title;box.append('次：',a)}else box.textContent='全部に印が付いています'})}
 function go(d){
   if(narrow.matches){if(d>0&&side==='l')return show(cur,'r');if(d<0&&side==='r')return show(cur,'l')}
   var i=cur+d;if(i<0||i>=sp.length)return;history.pushState(null,'','#'+sp[i].id);show(i,narrow.matches&&d<0?'r':'l');
