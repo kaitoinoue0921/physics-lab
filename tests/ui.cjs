@@ -14,7 +14,7 @@ async function one([w,h]){
   pg.on('pageerror',e=>bad.push(`${name()} エラー ${e.message}`));
   pg.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))bad.push(`${name()} ${r.status()} ${r.url()}`)});
   const wide=async l=>{const o=await pg.evaluate(()=>{const W=document.documentElement.clientWidth,e=[...document.querySelectorAll('body *')].filter(x=>x.offsetParent&&!x.closest('svg,.katex,.katex-display,.tbl,.m1')&&x.getBoundingClientRect().right>W+1).slice(0,2).map(x=>x.className||x.tagName);return document.documentElement.scrollWidth>W+1||e.length?e.join(',')||'?':''});if(o)bad.push(`${name()} ${l} 横はみ出し ${o}`)};
-  for(const p of ['','velocity.html','displacement.html']){await pg.goto(base+p);await wide('');if(!p)await pg.screenshot({path:`${OUT}/index-${w}.png`,fullPage:true})}
+  for(const p of ['','velocity.html','displacement.html']){await pg.goto(base+p);await wide('');if(!p)await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/index-${w}.jpg`,fullPage:true})}
   for(const c of chs){
     await pg.goto(base+'chapters/'+c);const ids=await pg.$$eval('.spread',a=>a.map(x=>x.id));
     for(let i=0;i<ids.length;i++){
@@ -22,8 +22,8 @@ async function one([w,h]){
         await wide(ids[i]+s);
         const st=await pg.evaluate(()=>{const o=document.querySelector('.spread.on');return{id:o.id,err:o.querySelectorAll('.katex-error').length,raw:/\\[(\[]/.test(o.textContent.replace(/<annotation[\s\S]*?<\/annotation>/g,'')),cut:[...o.querySelectorAll('.m1')].filter(x=>x.offsetParent&&x.scrollWidth>x.clientWidth+2).length,H:document.documentElement.scrollHeight}});
         if(st.id!==ids[i])bad.push(`${name()} めくり順 ${st.id}≠${ids[i]}`);if(st.err)bad.push(`${name()} 数式エラー ${st.err}`);if(st.raw)bad.push(`${name()} 描かれていない数式`);
-        if(SHOT.includes('all')||SHOT.includes(ids[i])||(i<2&&SHOT.includes(c.slice(0,-5)))){await pg.screenshot({path:`${OUT}/${ids[i]}-${w}${s}.png`,fullPage:true})}
-        if(s==='r'||w>860){const n=await pg.$$eval('.spread.on details',a=>{a.forEach(x=>x.open=true);return a.length});if(n)await wide(ids[i]+' 答え');if(SHOT.includes('ans'))await pg.screenshot({path:`${OUT}/${ids[i]}-${w}${s}-ans.png`,fullPage:true})}
+        if(SHOT.includes('all')||SHOT.includes(ids[i])||(i<2&&SHOT.includes(c.slice(0,-5)))){await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/${ids[i]}-${w}${s}.jpg`,fullPage:true})}
+        if(s==='r'||w>860){const n=await pg.$$eval('.spread.on details',a=>{a.forEach(x=>x.open=true);return a.length});if(n)await wide(ids[i]+' 答え');if(SHOT.includes('ans'))await pg.screenshot({type:'jpeg',quality:80,path:`${OUT}/${ids[i]}-${w}${s}-ans.jpg`,fullPage:true})}
         if(!(i===ids.length-1&&(s==='r'||w>860)))await pg.click('#nx');
       }
     }
