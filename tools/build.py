@@ -9,6 +9,10 @@ sys.path[:0] = [str(ROOT / 'src/figs'), str(ROOT / 'src/theory')]
 import kit, dsl
 # 見た目と動きのファイルに中身から作った番号を付け、直したものがすぐ届くようにする
 VER = lambda f: f'{f}?v=' + hashlib.sha1((ROOT / f).read_bytes()).hexdigest()[:8]
+def one_id(page):
+    """見開きの id が、画面の部品（#strip など）と同じ名前だと表示が壊れるので止める"""
+    ids = re.findall(r'<[^>]* id="([^"]+)"', page); two = sorted({i for i in ids if ids.count(i) > 1})
+    if two: sys.exit('id が重なる: ' + ' '.join(two))
 BASE = 'https://kaitoinoue0921.github.io/physics-lab/'
 FIELDS = [('mech', '力学', '力と運動', ['words', 'kinem', 'proj', 'force', 'motion', 'energy', 'momentum', 'circ', 'shm']),
           ('heat', '熱', '熱と気体', ['thermo']),
@@ -24,7 +28,7 @@ content = {u: json.loads((ROOT / f'src/content/{u}.json').read_text()) for u in 
 for c in content.values():
     for i in c['items']: i['title'] = re.sub(r'\$(.+?)\$', r'\\(\1\\)', i['title'])
 # 理論の見開きがある章：章 → (src/theory の名前, 理論と演習に置き換えた今までの見開き)
-THEORY = {'words': ('words', []), 'motion': ('law', items('motion')), 'kinem': ('line', items('kinem', 'ph-kinem-resist')), 'proj': ('plane', items('proj')), 'force': ('forces', items('force')), 'energy': ('works', items('energy')), 'momentum': ('moment', items('momentum')), 'circ': ('orbit', items('circ')), 'shm': ('swing', items('shm'))}
+THEORY = {'words': ('words', []), 'motion': ('law', items('motion')), 'kinem': ('line', items('kinem', 'ph-kinem-resist')), 'proj': ('plane', items('proj')), 'force': ('forces', items('force')), 'energy': ('works', items('energy')), 'momentum': ('moment', items('momentum')), 'circ': ('orbit', items('circ')), 'shm': ('swing', items('shm')), 'thermo': ('gas', items('thermo'))}
 content['words'] = dict(id='ph-words', name='物理の言葉', items=[], secs=[dict(name='定義・法則・単位'), dict(name='ベクトル'), dict(name='微分と積分')])   # 0章。今までの見開きはない
 ready = [u for u in ORDER if u in THEORY or (ROOT / f'src/figs/{u}.py').exists()]
 def plain(s):
@@ -96,6 +100,7 @@ def chapter_page(u):
 <nav class="pager" aria-label="ページをめくる"><button id="pv" type="button">←</button><div id="where"></div><button id="nx" type="button">→</button></nav>
 <footer class="chs">{prev}{nxt}</footer>
 <script src="../katex/katex.js"></script><script src="../{VER("lab.js")}"></script></body></html>'''
+    one_id(page)
     (ROOT / f'chapters/{u}.html').write_text(page)
     return err, len(ids), sum(len(i['probs']) for i in c['items'])
 
@@ -151,6 +156,7 @@ def theory_page(u):
 <nav class="pager" aria-label="ページをめくる"><button id="pv" type="button">←</button><div id="mid"><div id="strip"></div><div id="where"></div></div><button id="nx" type="button">→</button></nav>
 <footer class="chs">{prev}{nxt}</footer>
 <script src="../katex/katex.js"></script><script src="../{VER("lab.js")}"></script></body></html>'''
+    one_id(page)
     (ROOT / f'chapters/{u}.html').write_text(page)
     MARKS[u] = re.findall(r'data-done="([^"]+)"', secs)
     return err, len(allid), nq
@@ -176,7 +182,7 @@ def index_page(stat):
     page = head('Physics Lab｜高校物理', '高校物理を、図と式と問題の見開きで学ぶ。力学・熱・波・電磁気・原子。', '') + f'''
 <body data-field="mech" data-ch="">
 <header class="bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
-<main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。0章から8章には、式がなぜ成り立つかを読む理論の見開きがあります。{len(stat) - 1}章と0章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
+<main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。0章から9章には、式がなぜ成り立つかを読む理論の見開きがあります。{len(stat) - 1}章と0章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
 <p class="old">公式だけを見渡すときは <a href="/physics/">物理の太陽系儀と公式一覧</a> へ。これまでの <a href="/works/physics-notes/">高校物理ノート</a> と <a href="/works/physics-patterns/">パターン図鑑</a> もそのまま使えます。「理解した」の記録はノートと共通です。</p></main>
