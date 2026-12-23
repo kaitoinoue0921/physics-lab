@@ -29,7 +29,7 @@ figure{margin:16px 0 14px}.fig{display:block;width:100%;max-width:470px;margin:0
 figcaption{font-size:14.5px;line-height:1.75;color:var(--ink);border-left:3px solid var(--ac);padding-left:12px;margin-top:6px}
 .body{font-size:15.5px}.body>.body{margin:0}.body p,.body ul{margin:8px 0}.body li{padding-left:1.1em;position:relative}.body li::before{content:"・";position:absolute;left:0}
 .katex-display{margin:10px 0!important;overflow-x:auto;overflow-y:hidden;padding:2px 0}.katex{font-size:1.08em}
-.m1{padding:3px 0;overflow-x:auto;overflow-y:hidden;display:inline-block;max-width:100%;vertical-align:bottom}
+.m1{padding:3px 0;overflow-x:auto;overflow-y:hidden;display:inline-block;max-width:100%;vertical-align:bottom;scrollbar-width:none}.m1::-webkit-scrollbar{display:none}
 .tbl{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:14.5px;width:100%}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--soft)}
 .tip,.warn{font-size:14.5px;line-height:1.75;margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--soft)}.tip b:first-child,.warn b:first-child{display:block;font-size:13px}.warn{background:none;border:1.5px solid var(--red)}.warn b:first-child{color:var(--red)}.tip b:first-child{color:var(--ac)}
 /* 問題 */
