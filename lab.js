@@ -23,9 +23,14 @@ function math(root){
   a.forEach(function(t){
     var f=D.createDocumentFragment(),re=/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,i=0,m;
     while(m=re.exec(t.data)){f.append(t.data.slice(i,m.index));var s=D.createElement('span');if(m[1])s.className='m1';
-      try{katex.render(m[1]||m[2],s,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(e){s.textContent=m[0]}f.append(s);i=re.lastIndex}
+      eqs(m[1]?[m[1]]:cut(m[2])).forEach(function(p){var e=p.box?s.appendChild(D.createElement('span')):s;
+        try{katex.render(p.x,e,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(r){e.textContent=p.x}});
+      if(!m[1])s.className='eqs';f.append(s);i=re.lastIndex}
     f.append(t.data.slice(i));t.replaceWith(f)});
 }
+/* 1行に並べた複数の式は、せまい画面では式ごとに段を変える */
+function cut(x){var p=x.split(/,?\s*\\qquad/);return p.every(function(y){return y.trim()&&!/\\(begin|end|left|right)\b/.test(y.replace(/\\left[\s\S]*?\\right/g,''))&&y.split('{').length===y.split('}').length})?p:[x]}
+function eqs(p){return p.map(function(x){return{x:x,box:p.length>1}})}
 /* 行に入りきらない長い式だけ、横に送れる箱にする */
 function fit(root){
   root.querySelectorAll('.m1').forEach(function(s){
