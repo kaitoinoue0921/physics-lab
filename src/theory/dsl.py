@@ -41,7 +41,9 @@ def _chk(cs, back):
     return f'<div class="chk"><div><b>何も見ずに答える</b><small>答えられないとき → {b}</small></div>' + ''.join(_q(*c) for c in cs) + '</div>'
 def _ck(q): return f'<label class="ck"><input type="checkbox" data-q="{q}"><span>解けた</span></label>'
 def T(id, title, focus, goal, why, fig, defs, right, checks, back, left=(), mark=None, sl=True):
-    if sl: left = [*left, *[r for r in right if r.startswith('<div class="two"><b>成り')]]; right = [r for r in right if not r.startswith('<div class="two"><b>成り')]
+    if sl:   # 右が長くなりやすいので「成り立つ範囲」（なければ「極端な場合」）を左へ移す
+        k = next((k for k in ('成り', '極端') if any(r.startswith(f'<div class="two"><b>{k}') for r in right)), '')
+        mv = [r for r in right if k and r.startswith(f'<div class="two"><b>{k}')]; left = [*left, *mv]; right = [r for r in right if r not in mv]
     mark = mark or f"ph-{META['id']}-{id}"; no = sum(s['g'] == 'u' for s in SP) + 1
     L = _hd(no, f"{META['name']}　理論", title) + f'<p class="focus">{focus}</p>' + _goal(goal) + f'<p class="need"><b>なぜ要るか</b>{why}</p>' + pic(fig) + _defs(defs) + ''.join(left)
     Rr = ''.join(right) + _chk(checks, back) + f'<label class="done"><input type="checkbox" data-done="{mark}"><span>何も見ずに答えられた</span></label>'

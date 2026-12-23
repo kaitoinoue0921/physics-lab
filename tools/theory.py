@@ -28,4 +28,4 @@ window.LAB={lab}</script></head>
 <script src="../katex/katex.js"></script><script src="../lab.js"></script></body></html>'''
     (ROOT / f'chapters/t-{ch}.html').write_text(page)
     print(ch, len(u), '理論', len(x), '演習', len(re.findall('data-q=', S)), '問', len(page) // 1024, 'KB', *bad, sep='\n  ' if bad else ' '); return bad
-if __name__ == '__main__': sys.exit(any([build(c) for c in sys.argv[1:] or sorted(f.stem for f in (ROOT / 'src/theory').glob('*.py') if f.stem not in ('dsl', 't_law'))]))
+if __name__ == '__main__': sys.exit(any([build(c) for c in sys.argv[1:] or sorted(f.stem for f in (ROOT / 'src/theory').glob('*.py') if f.stem not in ('dsl', 't_law', 'posvel'))]))
