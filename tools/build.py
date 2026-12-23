@@ -9,6 +9,10 @@ sys.path[:0] = [str(ROOT / 'src/figs'), str(ROOT / 'src/theory')]
 import kit, dsl
 # 見た目と動きのファイルに中身から作った番号を付け、直したものがすぐ届くようにする
 VER = lambda f: f'{f}?v=' + hashlib.sha1((ROOT / f).read_bytes()).hexdigest()[:8]
+def one_id(page):
+    """見開きの id が、画面の部品（#strip など）と同じ名前だと表示が壊れるので止める"""
+    ids = re.findall(r'<[^>]* id="([^"]+)"', page); two = sorted({i for i in ids if ids.count(i) > 1})
+    if two: sys.exit('id が重なる: ' + ' '.join(two))
 BASE = 'https://kaitoinoue0921.github.io/physics-lab/'
 FIELDS = [('mech', '力学', '力と運動', ['words', 'kinem', 'proj', 'force', 'motion', 'energy', 'momentum', 'circ', 'shm']),
           ('heat', '熱', '熱と気体', ['thermo']),
@@ -96,6 +100,7 @@ def chapter_page(u):
 <nav class="pager" aria-label="ページをめくる"><button id="pv" type="button">←</button><div id="where"></div><button id="nx" type="button">→</button></nav>
 <footer class="chs">{prev}{nxt}</footer>
 <script src="../katex/katex.js"></script><script src="../{VER("lab.js")}"></script></body></html>'''
+    one_id(page)
     (ROOT / f'chapters/{u}.html').write_text(page)
     return err, len(ids), sum(len(i['probs']) for i in c['items'])
 
@@ -151,6 +156,7 @@ def theory_page(u):
 <nav class="pager" aria-label="ページをめくる"><button id="pv" type="button">←</button><div id="mid"><div id="strip"></div><div id="where"></div></div><button id="nx" type="button">→</button></nav>
 <footer class="chs">{prev}{nxt}</footer>
 <script src="../katex/katex.js"></script><script src="../{VER("lab.js")}"></script></body></html>'''
+    one_id(page)
     (ROOT / f'chapters/{u}.html').write_text(page)
     MARKS[u] = re.findall(r'data-done="([^"]+)"', secs)
     return err, len(allid), nq
