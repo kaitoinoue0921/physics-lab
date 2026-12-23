@@ -2,11 +2,13 @@
 """src/content（文章と問題）と src/figs（図）から、章のページと目次を作る。
   python3 tools/build.py      … src/figs/<章>.py がある章だけ作る
 手で直すのは src/ だけ。chapters/ と index.html は直接直さない。"""
-import html, importlib, json, re, sys
+import hashlib, html, importlib, json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / 'src/figs'), str(ROOT / 'src/theory')]
 import kit, dsl
+# 見た目と動きのファイルに中身から作った番号を付け、直したものがすぐ届くようにする
+VER = lambda f: f'{f}?v=' + hashlib.sha1((ROOT / f).read_bytes()).hexdigest()[:8]
 BASE = 'https://kaitoinoue0921.github.io/physics-lab/'
 FIELDS = [('mech', '力学', '力と運動', ['words', 'kinem', 'proj', 'force', 'motion', 'energy', 'momentum', 'circ', 'shm']),
           ('heat', '熱', '熱と気体', ['thermo']),
@@ -35,7 +37,7 @@ def head(title, desc, path, up='', css='', js=''):
     return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{up}katex/katex.css"><link rel="stylesheet" href="{up}lab.css">{css}
+<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{up}katex/katex.css"><link rel="stylesheet" href="{up}{VER("lab.css")}">{css}
 <script>{js}try{{var t=localStorage.getItem('physics-lab:theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>'''
 
 def probs(it):
@@ -93,7 +95,7 @@ def chapter_page(u):
 <main class="book">{open_}{''.join(spread(u, k, it, names[it['id']]) for k, it in enumerate(c['items'], 1))}</main>
 <nav class="pager" aria-label="ページをめくる"><button id="pv" type="button">←</button><div id="where"></div><button id="nx" type="button">→</button></nav>
 <footer class="chs">{prev}{nxt}</footer>
-<script src="../katex/katex.js"></script><script src="../lab.js"></script></body></html>'''
+<script src="../katex/katex.js"></script><script src="../{VER("lab.js")}"></script></body></html>'''
     (ROOT / f'chapters/{u}.html').write_text(page)
     return err, len(ids), sum(len(i['probs']) for i in c['items'])
 
@@ -148,7 +150,7 @@ def theory_page(u):
 <main class="book">{open_}{secs}</main>
 <nav class="pager" aria-label="ページをめくる"><button id="pv" type="button">←</button><div id="mid"><div id="strip"></div><div id="where"></div></div><button id="nx" type="button">→</button></nav>
 <footer class="chs">{prev}{nxt}</footer>
-<script src="../katex/katex.js"></script><script src="../lab.js"></script></body></html>'''
+<script src="../katex/katex.js"></script><script src="../{VER("lab.js")}"></script></body></html>'''
     (ROOT / f'chapters/{u}.html').write_text(page)
     MARKS[u] = re.findall(r'data-done="([^"]+)"', secs)
     return err, len(allid), nq
@@ -178,7 +180,7 @@ def index_page(stat):
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
 <p class="old">公式だけを見渡すときは <a href="/physics/">物理の太陽系儀と公式一覧</a> へ。これまでの <a href="/works/physics-notes/">高校物理ノート</a> と <a href="/works/physics-patterns/">パターン図鑑</a> もそのまま使えます。「理解した」の記録はノートと共通です。</p></main>
-<script src="lab.js"></script></body></html>'''
+<script src="{VER("lab.js")}"></script></body></html>'''
     (ROOT / 'index.html').write_text(page)
 
 if __name__ == '__main__':
