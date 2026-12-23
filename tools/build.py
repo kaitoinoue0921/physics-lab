@@ -90,6 +90,10 @@ def chapter_page(u):
     (ROOT / f'chapters/{u}.html').write_text(page)
     return err, len(ids), sum(len(i['probs']) for i in c['items'])
 
+def news():
+    """トップの「NEW 新しい情報」。src/news.json の先頭から3件"""
+    ns = json.loads((ROOT / 'src/news.json').read_text())[:3]
+    return '<div class="news"><b>NEW 新しい情報</b><ul>' + ''.join(f'<li><time>{x["date"]}</time><a href="{x["href"]}">{x["text"]}</a></li>' for x in ns) + '</ul></div>'
 def index_page(stat):
     blocks = ''
     for key, name, sub, us in FIELDS:
@@ -106,7 +110,7 @@ def index_page(stat):
     page = head('Physics Lab｜高校物理', '高校物理を、図と式と問題の見開きで学ぶ。力学・熱・波・電磁気・原子。', '') + f'''
 <body data-field="mech" data-ch="">
 <header class="bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
-<main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。{len(stat)}章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p></div>
+<main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。{len(stat)}章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
 <p class="old">これまでの <a href="/works/physics-notes/">高校物理ノート</a> と <a href="/works/physics-patterns/">パターン図鑑</a> もそのまま使えます。「理解した」の記録はノートと共通です。</p></main>

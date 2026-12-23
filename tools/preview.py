@@ -18,7 +18,7 @@ for k, L in kit.FIGS.items():
         s = re.sub(r'var\(--(\w+)\)', lambda m: CO[m[1]], s).replace('class="i"', 'font-style="italic" font-family="Liberation Serif"')
         s = s.replace('<svg class="fig" ', f'<svg xmlns="http://www.w3.org/2000/svg" width="{F.w*2}" height="{F.h*2}" font-family="IPAGothic" ', 1).replace('>', f'><rect width="{F.w}" height="{F.h}" fill="#fff"/>', 1)
         p = out / f'{k}-{i}.svg'; p.write_text(s); fs.append(p)
-subprocess.run(['soffice', '--headless', '--convert-to', 'png', '--outdir', str(out), *map(str, fs)], capture_output=True)
+subprocess.run(['soffice', f'-env:UserInstallation=file://{out}/lo', '--headless', '--convert-to', 'png', '--outdir', str(out), *map(str, fs)], capture_output=True)
 pngs = [str(p.with_suffix('.png')) for p in fs]
 if pngs: subprocess.run(['montage', '-label', '%t', *pngs, '-tile', '3x', '-geometry', '640x+8+8', '-background', '#ccc', str(out / 'sheet.png')])
 print(len(fs), 'figs', out / 'sheet.png')
