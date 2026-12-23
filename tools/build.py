@@ -113,7 +113,7 @@ def index_page(stat):
 <main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。{len(stat)}章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
-<p class="old">これまでの <a href="/works/physics-notes/">高校物理ノート</a> と <a href="/works/physics-patterns/">パターン図鑑</a> もそのまま使えます。「理解した」の記録はノートと共通です。</p></main>
+<p class="old">公式だけを見渡すときは <a href="/physics/">物理の太陽系儀と公式一覧</a> へ。これまでの <a href="/works/physics-notes/">高校物理ノート</a> と <a href="/works/physics-patterns/">パターン図鑑</a> もそのまま使えます。「理解した」の記録はノートと共通です。</p></main>
 <script src="lab.js"></script></body></html>'''
     (ROOT / 'index.html').write_text(page)
 
