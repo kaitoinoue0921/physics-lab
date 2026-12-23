@@ -1,4 +1,5 @@
 [
+ {"date": "12/23", "text": "6章「運動量と力積」に、理論6見開きと、段階を追って解く演習を追加", "href": "chapters/momentum.html"},
  {"date": "12/23", "text": "5章「仕事と力学的エネルギー」に、理論7見開きと、段階を追って解く演習を追加", "href": "chapters/energy.html"},
  {"date": "12/23", "text": "4章「運動方程式」に、束縛条件・摩擦のある運動・速度で変わる力の理論を追加", "href": "chapters/motion.html#bind"},
  {"date": "12/23", "text": "3章「力とつりあい・剛体」に、式がなぜ成り立つかを読む理論8見開きを追加", "href": "chapters/force.html"},
