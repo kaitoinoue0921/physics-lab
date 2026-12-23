@@ -24,7 +24,7 @@ function math(root){
     var f=D.createDocumentFragment(),re=/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g,i=0,m;
     while(m=re.exec(t.data)){f.append(t.data.slice(i,m.index));var s=D.createElement('span');if(m[1])s.className='m1';
       eqs(m[1]?[m[1]]:cut(m[2])).forEach(function(p){var e=p.box?s.appendChild(D.createElement('span')):s;
-        try{katex.render(p.x,e,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(r){e.textContent=p.x}});
+        try{katex.render(p.x.replace(/(\d)\s*\\times\s*(?=10\^)/g,'$1{\\,\\times\\,}'),e,{displayMode:!m[1],throwOnError:false,strict:'ignore'})}catch(r){e.textContent=p.x}});
       i=re.lastIndex;
       /* 式のすぐ後の「）」「。」などが、次の行の頭に来ないようにする */
       if(m[1]){var u=t.data.slice(i).match(/^[）」』。、，．]+/),bs=s.querySelectorAll('.katex-base');if(u&&bs.length){var c=bs[bs.length-1].appendChild(D.createElement('span'));c.className='pn';c.textContent=u[0];i+=u[0].length}}
@@ -33,7 +33,7 @@ function math(root){
     f.append(t.data.slice(i));t.replaceWith(f)});
 }
 /* 1行に並べた複数の式は、せまい画面では式ごとに段を変える */
-function cut(x){var p=x.split(/,?\s*\\qquad/);return p.every(function(y){return y.trim()&&!/\\(begin|end|left|right)\b/.test(y.replace(/\\left[\s\S]*?\\right/g,''))&&y.split('{').length===y.split('}').length})?p:[x]}
+function cut(x){var p=x.split(/,?\s*\\qquad|,\s*\\quad/);return p.every(function(y){return y.trim()&&!/\\(begin|end|left|right)\b/.test(y.replace(/\\left[\s\S]*?\\right/g,''))&&y.split('{').length===y.split('}').length})?p:[x]}
 function eqs(p){return p.map(function(x){return{x:x,box:p.length>1}})}
 /* 行に入りきらない長い式だけ、横に送れる箱にする */
 function fit(root){
