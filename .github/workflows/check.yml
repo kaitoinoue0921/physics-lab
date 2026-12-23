@@ -1,0 +1,19 @@
+name: 画面の確認
+on:
+  pull_request:
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: src から作り直しても差が出ないか
+        run: python3 tools/build.py && git diff --exit-code -- chapters index.html sitemap.xml
+      - run: npm init -y >/dev/null && npm i --no-save playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - run: sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - run: node tests/ui.cjs shots
+        env: { SHOT: "all" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots, retention-days: 7 }

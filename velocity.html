@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>いつ向きが変わる？｜Physics Lab</title><link rel="stylesheet" href="style.css">
+<header><b><a href="./">◒ PHYSICS LAB</a></b><small>力学</small></header>
+<nav><a href="velocity.html" aria-current="page">01　速度と加速度</a>
+<a href="displacement.html" >02　変位と距離</a></nav>
+<main><small>等加速度直線運動　/　01</small>
+<h1>いつ向きが変わる？</h1><p>右を正とし、初速度は右向きに 4 m/s。加速度は一定で −2 m/s² とします。</p>
+<section><b>v = 4 − 2t</b>
+<svg viewBox="0 0 340 208" role="img" aria-label="速度は0秒の4から2秒で0を通り4秒でマイナス4まで直線的に減少">
+<g stroke="#dfe7e6"><path d="M40 32H296M40 176H296M104 32V176M168 32V176M232 32V176M296 32V176"/></g>
+<path id="positive" fill="#9de2ce"/><path id="negative" fill="#ffbb86"/>
+<path stroke="#395365" d="M40 24V185M40 104H308"/>
+<g font-size="13" fill="#254556"><text x="8" y="15">v (m/s)</text><text x="20" y="37">4</text><text x="10" y="181">−4</text><text x="22" y="109">0</text><text x="96" y="122">1</text><text x="151" y="122">2</text><text x="228" y="122">3</text><text x="291" y="122">4</text><text x="306" y="97">t (s)</text></g>
+<path stroke="#12394a" stroke-width="3" d="M40 32L296 176"/>
+<circle id="marker" r="6" fill="#00796d" stroke="white" stroke-width="2"/></svg>
+<label for="time">時刻を動かす　<b id="seconds"></b></label>
+<input id="time" type="range" min="0" max="4" step=".1" value="1">
+<output for="time"></output></section>
+<p>速度は毎秒 2 m/s ずつ小さくなります。2 秒で一瞬止まり、その後は左向きに進みます。直線の傾きはずっと −2 m/s² です。</p><details><summary>3 秒後、速さは増えている？</summary><p>増えています。速度は −2 m/s で、加速度も負。速度と加速度の向きが同じなので、速さは増えます。</p></details></main>
+<footer><a href="displacement.html">次へ　変位と距離 →</a></footer>
+<script src="motion.js"></script></html>
