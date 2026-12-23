@@ -8,21 +8,23 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / 'src/figs'), str(ROOT / 'src/theory')]
 import kit, dsl
 BASE = 'https://kaitoinoue0921.github.io/physics-lab/'
-FIELDS = [('mech', '力学', '力と運動', ['kinem', 'proj', 'force', 'motion', 'energy', 'momentum', 'circ', 'shm']),
+FIELDS = [('mech', '力学', '力と運動', ['words', 'kinem', 'proj', 'force', 'motion', 'energy', 'momentum', 'circ', 'shm']),
           ('heat', '熱', '熱と気体', ['thermo']),
           ('wave', '波', '波・音・光', ['wave', 'sound', 'light']),
           ('elec', '電磁気', '電気と磁気', ['elec', 'circuit', 'magnet', 'induct']),
           ('atom', '原子', '原子と原子核', ['atom'])]
-# 理論の見開きがある章：章 → (src/theory の名前, 理論と演習に置き換えた今までの見開き)
-THEORY = {'motion': ('law', ['ph-motion-law'])}
+items = lambda u, *no: [i['id'] for i in content[u]['items'] if i['id'] not in no]
 TIER = {'must': '必須', 'core': '差がつく', 'skip': '余裕があれば'}
 PATTERN = {'kinem': 'kin', 'proj': 'kin', 'force': 'force', 'motion': 'force', 'energy': 'energy', 'momentum': 'momentum', 'circ': 'circ', 'shm': 'circ', 'thermo': 'gas', 'wave': 'wave', 'sound': 'wave', 'light': 'wave', 'circuit': 'circuit'}
-ORDER = [u for f in FIELDS for u in f[3]]
+ORDER = [u for f in FIELDS for u in f[3]]   # 0章は words
 FIELD = {u: f for f in FIELDS for u in f[3]}
-content = {u: json.loads((ROOT / f'src/content/{u}.json').read_text()) for u in ORDER}
+content = {u: json.loads((ROOT / f'src/content/{u}.json').read_text()) for u in ORDER if u != 'words'}
 for c in content.values():
     for i in c['items']: i['title'] = re.sub(r'\$(.+?)\$', r'\\(\1\\)', i['title'])
-ready = [u for u in ORDER if (ROOT / f'src/figs/{u}.py').exists()]
+# 理論の見開きがある章：章 → (src/theory の名前, 理論と演習に置き換えた今までの見開き)
+THEORY = {'words': ('words', []), 'motion': ('law', ['ph-motion-law']), 'kinem': ('line', items('kinem', 'ph-kinem-resist')), 'proj': ('plane', items('proj'))}
+content['words'] = dict(id='ph-words', name='物理の言葉', items=[], secs=[dict(name='定義・法則・単位'), dict(name='ベクトル'), dict(name='微分と積分')])   # 0章。今までの見開きはない
+ready = [u for u in ORDER if u in THEORY or (ROOT / f'src/figs/{u}.py').exists()]
 def plain(s):
     s = re.sub(r'<[^>]+>|\\[()\[\]]', '', s)
     s = re.sub(r'\\(lambda|theta|omega|phi|mu|rho|Delta|Phi)(?![a-zA-Z])', lambda m: dict(zip('lambda theta omega phi mu rho Delta Phi'.split(), 'λθωφμρΔΦ'))[m[1]], s)
@@ -67,7 +69,7 @@ def chapter_page(u):
         if not it['probs']: err.append(f"{it['id']}: 問題がない")
         if it['id'] not in kit.FIGS: err.append(f"{it['id']}: 図がない")
         sec = next((s['name'] for s in c['secs'] if s['first'] == it['id']), sec); names[it['id']] = sec
-    f = FIELD[u]; no = ORDER.index(u) + 1; i = ready.index(u)
+    f = FIELD[u]; no = ORDER.index(u); i = ready.index(u)
     title = {it['id']: it['title'] for it in c['items']}
     core = ''.join(f'<li><b>{a}</b><p>{b}</p></li>' for a, b in C['core'])
     cues = ''.join(f'<li><a href="#{b}"><span>{a}</span><i>{title[b]}</i></a></li>' for a, b in C['cues'])
@@ -99,9 +101,11 @@ def theory_page(u):
     """理論（理解する）→ 演習（解く）の章。今までの見開きは id も記録の鍵も変えずに、演習の後ろへ続ける"""
     c = content[u]; mod, gone = THEORY[u]; kit.FIGS.clear(); kit.CH.clear(); kit.ADD.clear()
     for x in (dsl.SP, dsl.META, dsl.FIGQ, dsl.PB): x.clear()
-    importlib.import_module(u); C = dict(kit.CH); old = set(kit.FIGS); ids = [i['id'] for i in c['items']]
-    for k in list(kit.FIGS) + list(kit.ADD) + [x[1] for x in C['cues']]: assert k in ids, k
-    importlib.import_module(mod); M = dsl.META; sec, names = '', {}
+    if c['items']: importlib.import_module(u)
+    C = dict(kit.CH); ids = [i['id'] for i in c['items']]
+    for k in list(kit.FIGS) + list(kit.ADD) + [x[1] for x in C.get('cues', [])]: assert k in ids, k
+    caps = {i: [cap for _, cap in kit.FIGS[i]] for i in gone}
+    importlib.import_module(mod); M = dsl.META; C = dict(kit.CH); sec, names = '', {}
     err = [f'{k}: {b}' for k, L in kit.FIGS.items() for F, _ in L for b in F.lint()]
     for it in c['items']:
         it['probs'] = it['probs'] + kit.ADD.get(it['id'], []); sec = next((s['name'] for s in c['secs'] if s['first'] == it['id']), sec); names[it['id']] = sec
@@ -112,29 +116,33 @@ def theory_page(u):
         for q in range(1, len(next(x for x in c['items'] if x['id'] == i)['probs']) + 1):
             if f'data-q="{i}#{q}"' not in new: err.append(f'{i}#{q}: 今までの問題がない')
         if f'data-done="{i}"' not in new or f'id="{i}"' not in new: err.append(f'{i}: 今までの id か記録の鍵がない')
+        for cap in caps[i]:
+            if dsl.m(cap) not in new: err.append(f'{i}: 今までの図がない')
     secs = new + ''.join(spread(u, k, it, names[it['id']], True) for k, it in enumerate(rest, len(ex) + 1))
-    f = FIELD[u]; no = ORDER.index(u) + 1; i = ready.index(u); allid = re.findall(r'<section class="spread" id="([^"]+)"', secs)
+    f = FIELD[u]; no = ORDER.index(u); i = ready.index(u); allid = re.findall(r'<section class="spread" id="([^"]+)"', secs)
     err += [f'行き先なし #{a}' for a in re.findall(r'href="#([^"]+)"', secs) if a not in allid]
     if len(set(allid)) < len(allid): err.append('id が重なる')
     li = lambda id, mk, k, t, tier='': f'<li><a href="#{id}" data-i="{mk}"><b>{k}</b><span>{t}</span>{tier}</a></li>'
+    TR = {i['id']: i['tier'] for i in c['items']}; tier = lambda i: f'<i class="tier {TR[i]}">{TIER[TR[i]]}</i>' if i in TR else ''
     tt = lambda s: s['t'].removeprefix('演習：')
-    toc = '<h4>理解する（理論）</h4><ol>' + ''.join(li(s['id'], s['m'], s['no'], dsl.m(tt(s))) for s in th) + '</ol><h4>解く（演習）</h4><ol>' + ''.join(li(s['id'], s['m'], s['no'], dsl.m(tt(s))) for s in ex)
-    toc += ''.join(li(it['id'], it['id'], k, it['title'], f'<i class="tier {it["tier"]}">{TIER[it["tier"]]}</i>') for k, it in enumerate(rest, len(ex) + 1)) + '</ol>'
-    title = {it['id']: it['title'] for it in rest}; first = {}
-    for s in ex: first.setdefault(s['m'][2:].split('#')[0], s)
-    cues = ''.join(f'<li><a href="#{first[b]["id"] if b in first else b}"><span>{a}</span><i>{tt(first[b]) if b in first else title[b]}</i></a></li>' for a, b in C['cues'])
+    toc = '<h4>理解する（理論）</h4><ol>' + ''.join(li(s['id'], s['m'], s['no'], dsl.m(tt(s))) for s in th) + '</ol><h4>解く（演習）</h4><ol>' + ''.join(li(s['id'], s['m'], s['no'], dsl.m(tt(s)), tier(s['id'])) for s in ex)
+    toc += ''.join(li(it['id'], it['id'], k, it['title'], tier(it['id'])) for k, it in enumerate(rest, len(ex) + 1)) + '</ol>'
+    if not ex and not rest: toc = toc[:toc.index('<h4>解く')]
+    title = {it['id']: it['title'] for it in rest} | {s['id']: dsl.m(s['t']) for s in th}; first = {}
+    for s in ex: first.setdefault(s['m'].split(':', 1)[1].split('#')[0], s)
+    cues = ''.join(f'<li><a href="#{first[b]["id"] if b in first else b}"><span>{a}</span><i>{dsl.m(tt(first[b])) if b in first else title[b]}</i></a></li>' for a, b in C['cues'])
     core = ''.join(f'<li><b>{a}</b><p>{b}</p></li>' for a, b in C['core'])
     pat = f'<p class="more"><a href="/works/physics-patterns/{PATTERN[u]}.html">解き方の型だけを見直す（パターン図鑑）</a></p>' if u in PATTERN else ''
     open_ = f'''<section class="spread open" id="top" data-title="この章の地図"><div class="pg l"><header><span class="no">{no}</span><div><small>{f[1]}</small><h1>{c['name']}</h1></div></header>
-<p class="focus">{C['lead']}</p><h3>この章の芯</h3><ol class="core">{core}</ol><h3 class="h32">進め方</h3><p class="t"><b>理解する</b>で、式がなぜ成り立つかを読む。<b>解く</b>で、その式を使う。どの見開きも、答えは隠してある。</p></div>
+<p class="focus">{C['lead']}</p><h3>この章の芯</h3><ol class="core">{core}</ol><h3 class="h32">進め方</h3><p class="t"><b>理解する</b>で、式がなぜ成り立つかを読む。{'<b>解く</b>で、その式を使う。' if ex else 'ここに問題はなく、使うのは1章から。'}どの見開きも、答えは隠してある。</p></div>
 <div class="pg r"><h3>見開きの一覧</h3><nav class="toc two2">{toc}</nav></div></section>
 <section class="spread cue" id="cue" data-title="言葉から引く"><div class="pg l"><header><span class="no">?</span><div><small>{c['name']}</small><h2>問題文の言葉から引く</h2></div></header>
 <p class="focus">問題文でこの言葉を見たら、どの見開きを使うか。先に自分で言ってから、右側を確かめる。</p><label class="hidei"><input type="checkbox" id="hidei"><span>行き先を隠して試す</span></label>{pat}</div><div class="pg r"><ul class="cues">{cues}</ul></div></section>'''
     du = ' '.join(s['m'] for s in th); dp = ' '.join('q:' + q for q in re.findall(r'data-q="([^"]+)"', secs)); nq = dp.count('q:')
-    tab = f'<a href="{M["home"]}" data-g="f">覚える</a><a href="#{th[0]["id"]}" data-g="u">理解する<span data-n="{du}"></span></a><a href="#{ex[0]["id"]}" data-g="p">解く<span data-n="{dp}"></span></a>'
+    tab = f'<a href="{M["home"]}" data-g="f">覚える</a><a href="#{th[0]["id"]}" data-g="u">理解する<span data-n="{du}"></span></a>' + (f'<a href="#{ex[0]["id"]}" data-g="p">解く<span data-n="{dp}"></span></a>' if ex else '')
     prev = f'<a class="ch" href="{ready[i-1]}.html">← {content[ready[i-1]]["name"]}</a>' if i else ''
     nxt = f'<a class="ch" href="{ready[i+1]}.html">{content[ready[i+1]]["name"]} →</a>' if i + 1 < len(ready) else ''
-    page = head(f'{c["name"]}｜Physics Lab', f'高校物理「{c["name"]}」を、理論{len(th)}枚と演習{len(allid) - len(th)}枚の見開きで。' + plain(C['lead']), f'chapters/{u}.html', '../', '<link rel="stylesheet" href="../theory.css">', "window.LAB={nav:1};") + f'''
+    page = head(f'{c["name"]}｜Physics Lab', f'高校物理「{c["name"]}」を、理論{len(th)}枚' + (f'と演習{len(allid) - len(th)}枚' if ex else '') + 'の見開きで。' + plain(C['lead']), f'chapters/{u}.html', '../', '<link rel="stylesheet" href="../theory.css">', "window.LAB={nav:1};") + f'''
 <body class="nav" data-subject="phys" data-field="{f[0]}" data-ch="{u}">
 <header class="bar"><a class="brand" href="../">PHYSICS LAB</a><span class="cn">{no} {c['name']}</span><nav class="tabs" aria-label="この章">{tab}</nav><span class="sp"></span><a class="bt" href="#top">目次</a><button class="bt" id="theme" type="button">明暗</button></header>
 <main class="book">{open_}{secs}</main>
@@ -142,7 +150,7 @@ def theory_page(u):
 <footer class="chs">{prev}{nxt}</footer>
 <script src="../katex/katex.js"></script><script src="../lab.js"></script></body></html>'''
     (ROOT / f'chapters/{u}.html').write_text(page)
-    MARKS[u] = [s['m'][5:] for s in th] + [it['id'] for it in rest]
+    MARKS[u] = re.findall(r'data-done="([^"]+)"', secs)
     return err, len(allid), nq
 MARKS = {}   # 目次の進み具合に使う「理解した」の鍵（理論のある章）
 
@@ -155,18 +163,18 @@ def index_page(stat):
     for key, name, sub, us in FIELDS:
         cards = ''
         for u in us:
-            c = content[u]; no = ORDER.index(u) + 1
+            c = content[u]; no = ORDER.index(u)
             inner = f'<b class="no">{no}</b><span><strong>{c["name"]}</strong><small>{"・".join(s["name"] for s in c["secs"])}</small></span>'
             if u in stat:
                 ids = ' '.join(MARKS.get(u) or [i['id'] for i in c['items']])
-                cards += f'<a class="card" href="chapters/{u}.html" data-ids="{ids}">{inner}<em>見開き {stat[u][0]}・問題 {stat[u][1]}</em><i class="meter"><i></i></i></a>'
+                cards += f'<a class="card" href="chapters/{u}.html" data-ids="{ids}">{inner}<em>見開き {stat[u][0]}{f"・問題 {stat[u][1]}" if stat[u][1] else ""}</em><i class="meter"><i></i></i></a>'
             else: cards += f'<a class="card wait" href="/works/physics-notes/#u={c["id"]}">{inner}<em>図を準備中。文字のノートで読めます</em></a>'
         blocks += f'<section class="field" data-field="{key}"><h2>{name}<small>{sub}</small></h2><div class="cards">{cards}</div></section>'
     n, q = sum(s[0] for s in stat.values()), sum(s[1] for s in stat.values())
     page = head('Physics Lab｜高校物理', '高校物理を、図と式と問題の見開きで学ぶ。力学・熱・波・電磁気・原子。', '') + f'''
 <body data-field="mech" data-ch="">
 <header class="bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
-<main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。「運動方程式」の章には、式がなぜ成り立つかを読む理論の見開きを加えました。{len(stat)}章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
+<main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。0章・1章・2章・4章には、式がなぜ成り立つかを読む理論の見開きがあります。{len(stat) - 1}章と0章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
 <p class="old">公式だけを見渡すときは <a href="/physics/">物理の太陽系儀と公式一覧</a> へ。これまでの <a href="/works/physics-notes/">高校物理ノート</a> と <a href="/works/physics-patterns/">パターン図鑑</a> もそのまま使えます。「理解した」の記録はノートと共通です。</p></main>

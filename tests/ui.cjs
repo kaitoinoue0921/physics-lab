@@ -28,9 +28,9 @@ async function one([w,h]){
       }
     }
     // 記録：「理解した」「解けた」のチェックが、それぞれ残るか。問題の id で直接開けるか
-    for(const k of ['data-done','data-q']){const id=await pg.evaluate(k=>[...document.querySelectorAll('.spread')].find(x=>x.querySelector(`[${k}]`)).id,k),box=`#${id} [${k}] >> nth=0`;
+    for(const k of ['data-done','data-q']){const id=await pg.evaluate(k=>([...document.querySelectorAll('.spread')].find(x=>x.querySelector(`[${k}]`))||{}).id,k);if(!id){if(c!=='words.html')bad.push(`${name()} ${k} がない`);continue}const box=`#${id} [${k}] >> nth=0`;
       await pg.goto(base+'chapters/'+c+'#'+id);if(await pg.evaluate(()=>scrollY)>2)bad.push(`${name()} 直接開くと上が隠れる`);if(w<861)await pg.click('#nx');await pg.check(box);await pg.reload();if(w<861)await pg.click('#nx');if(!await pg.isChecked(box))bad.push(`${name()} 記録が残らない ${k}`)}
-    const qid=await pg.evaluate(()=>[...document.querySelectorAll('.spread [id*="-q"]')].map(x=>x.id)[0]);await pg.goto(base+'chapters/'+c+'#'+qid);if(!await pg.isVisible('#'+qid))bad.push(`${name()} 問題の id で開けない ${qid}`);
+    const qid=await pg.evaluate(()=>[...document.querySelectorAll('.spread [id*="-q"]')].map(x=>x.id)[0]);if(qid)await pg.goto(base+'chapters/'+c+'#'+qid);if(qid&&!await pg.isVisible('#'+qid))bad.push(`${name()} 問題の id で開けない ${qid}`);
     const links=await pg.$$eval('a[href^="#"]',a=>a.map(x=>x.getAttribute('href').slice(1)));for(const l of links)if(!await pg.evaluate(i=>!!document.getElementById(i),l))bad.push(`${name()} 行き先なし #${l}`);
   }
   await ctx.close();
