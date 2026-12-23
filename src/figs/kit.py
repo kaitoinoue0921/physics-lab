@@ -61,7 +61,7 @@ class Fig:
             if not ok:
                 for c2, u in self.tb:
                     if min(bx[2], c2[2]) - max(bx[0], c2[0]) > 1 and min(bx[3], c2[3]) - max(bx[1], c2[1]) > 1.5: self.bad.append(f'文字の重なり: {l} / {u}')
-            self.tb.append((bx, l))
+            self.tb.append((bx, '' if ok else l))
         return self
     # --- 線と形
     def l(self, x1, y1, x2, y2, c=INK, w=2, dash=None, chk=True):
@@ -235,3 +235,27 @@ def sn(F, x0, y0, L, A, a, b, c=B, w=2.8, ph=0, sg=1, dash=None):
     """x=a..b に正弦曲線。L 波長(px) ph 位相(rad)"""
     n = 90; pts = [(a + (b - a) * i / n, y0 - sg * A * math.sin(2 * math.pi * (a + (b - a) * i / n - x0) / L + ph)) for i in range(n + 1)]
     return F.path('M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts), c, w, dash=dash)
+
+
+# --- 回路の記号。v=True で縦の導線の上に置く
+def wire(F, *p, c=INK, w=2.2): return F.pl(list(p), c, w)
+def res(F, x, y, l='', v=False, dx=None, dy=None, c=INK, a='m'):
+    w, h = (14, 38) if v else (38, 14); F.r(x - w / 2, y - h / 2, w, h, BG, INK, 2.2, rx=0)
+    if l: F.t(x + (0 if dx is None else dx), y + (-14 if dy is None else dy), l, c, a)
+    return F
+def _gap(F, x, y, v, g): return F.r(x - (9 if v else g), y - (g if v else 9), 18 if v else 2 * g, 2 * g if v else 18, BG, None, rx=0)
+def bat(F, x, y, v=False, plus=1, l='', dx=0, dy=-22, c=INK, a='m'):
+    """plus=1 で＋極（長い線）が右／上、−1 で左／下"""
+    _gap(F, x, y, v, 4); s = plus * 4
+    if v: F.l(x - 15, y - s, x + 15, y - s, INK, 2.2).l(x - 8, y + s, x + 8, y + s, INK, 5)
+    else: F.l(x + s, y - 15, x + s, y + 15, INK, 2.2).l(x - s, y - 8, x - s, y + 8, INK, 5)
+    return F.t(x + dx, y + dy, l, c, a) if l else F
+def capa(F, x, y, v=False, l='', dx=0, dy=-22, c=INK, a='m'):
+    _gap(F, x, y, v, 5)
+    if v: F.l(x - 15, y - 5, x + 15, y - 5, INK, 3).l(x - 15, y + 5, x + 15, y + 5, INK, 3)
+    else: F.l(x - 5, y - 15, x - 5, y + 15, INK, 3).l(x + 5, y - 15, x + 5, y + 15, INK, 3)
+    return F.t(x + dx, y + dy, l, c, a) if l else F
+def meter(F, x, y, l): return F.c(x, y, 14, BG).t(x, y + 5, l, halo=False, b=True, ok=True)
+def chg(F, x, y, s, r=13, c=None): return F.c(x, y, r, c or (R if s in '+＋' else B), None, op=.9) .l(x - r * .5, y, x + r * .5, y, BG, 2.6) if s not in '+＋' else F.c(x, y, r, c or R, None, op=.9).l(x - r * .5, y, x + r * .5, y, BG, 2.6).l(x, y - r * .5, x, y + r * .5, BG, 2.6)
+def outp(F, x, y, c=INK, r=8): return F.c(x, y, r, BG, c, 2).c(x, y, r * .3, c, None)          # 手前へ
+def inp(F, x, y, c=INK, r=8): k = r * .62; return F.c(x, y, r, BG, c, 2).l(x - k, y - k, x + k, y + k, c, 2).l(x - k, y + k, x + k, y - k, c, 2)  # 奥へ
