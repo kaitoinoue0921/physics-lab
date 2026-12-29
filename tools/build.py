@@ -13,6 +13,8 @@ def one_id(page):
     """見開きの id が、画面の部品（#strip など）と同じ名前だと表示が壊れるので止める"""
     ids = re.findall(r'<[^>]* id="([^"]+)"', page); two = sorted({i for i in ids if ids.count(i) > 1})
     if two: sys.exit('id が重なる: ' + ' '.join(two))
+# 「小さな実験室」のトップと同じ見た目（look.css）と書体。ほかの教科も読む lab.css の後に読む
+LOOK = lambda up: '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&amp;family=Shippori+Mincho:wght@500;600;800&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap"><link rel="stylesheet" href="' + up + VER('look.css') + '">'
 BASE = 'https://kaitoinoue0921.github.io/physics-lab/'
 FIELDS = [('mech', '力学', '力と運動', ['words', 'kinem', 'proj', 'force', 'motion', 'energy', 'momentum', 'circ', 'shm']),
           ('heat', '熱', '熱と気体', ['thermo']),
@@ -39,9 +41,9 @@ def plain(s):
 
 def head(title, desc, path, up='', css='', js=''):
     return f'''<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ja" data-look="lab"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{BASE}{path}"><meta property="og:type" content="website"><meta property="og:site_name" content="小さな実験室"><meta property="og:title" content="{title}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="https://kaitoinoue0921.github.io/assets/og/physics.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{up}katex/katex.css"><link rel="stylesheet" href="{up}{VER("lab.css")}">{css}
+<link rel="canonical" href="{BASE}{path}"><meta property="og:type" content="website"><meta property="og:site_name" content="小さな実験室"><meta property="og:title" content="{title}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="https://kaitoinoue0921.github.io/assets/og/physics.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{up}katex/katex.css"><link rel="stylesheet" href="{up}{VER("lab.css")}">{css}{LOOK(up)}
 <script>{js}try{{var t=localStorage.getItem('physics-lab:theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>'''
 
 def probs(it):
