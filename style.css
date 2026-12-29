@@ -1,16 +1,17 @@
+/* 「動かして見る」の2ページ。色と書体は look.css と同じ */
 *{box-sizing:border-box}
-body{margin:auto;max-width:760px;padding:22px;color:#142e43;background:#f5f6f1;font:16px/1.85 system-ui}
+body{margin:auto;max-width:900px;padding:22px max(4vw,16px);color:#121212;background:#fff;font:16px/1.85 "Zen Kaku Gothic New","Hiragino Sans",sans-serif}
 header,nav,footer{display:flex;justify-content:space-between;align-items:center}
-header{letter-spacing:.12em;border-bottom:1px solid #b9c7c6;padding-bottom:14px}
-nav{margin:20px 0 34px;gap:6px}
-a{color:#075e58;text-decoration:none;font-weight:700}
-nav a{flex:1;padding:10px 2px;text-align:center;border-radius:7px;background:#e3ebe6;font-size:14px}
-[aria-current]{background:#12394a;color:white}
-small{color:#076c62;letter-spacing:.12em;font-weight:700}
-h1{font-size:clamp(25px,5vw,38px);line-height:1.4;margin:6px 0}
-section,details{background:white;border:1px solid #d6e0dd;border-radius:16px;padding:20px;margin:22px 0}
-svg,input{display:block;width:100%;accent-color:#00796d}
-input{cursor:pointer;margin:12px 0;height:26px}
-output{display:block;font-size:18px;font-weight:bold;color:#00685d}
-summary{cursor:pointer;font-weight:700}
+header{border-bottom:1px solid rgba(18,18,18,.14);padding-bottom:14px}header b{font:400 13px/1.7 "JetBrains Mono",monospace;letter-spacing:.1em}
+nav{margin:0 0 34px;gap:18px;justify-content:flex-start}
+a{color:#121212;text-decoration:none}main a{text-decoration:underline;text-underline-offset:4px}
+nav a{display:flex;align-items:center;min-height:48px;padding:0 4px;font-size:14px;color:#626262}
+[aria-current]{color:#121212;font-weight:700;box-shadow:inset 0 -3px #121212}
+small{color:#626262;font-weight:400}
+h1{font:600 clamp(26px,5vw,42px)/1.4 "Shippori Mincho","Hiragino Mincho ProN",serif;margin:6px 0}
+section,details{background:none;border:solid rgba(18,18,18,.14);border-width:1px 0;padding:20px 0;margin:22px 0}details+details{margin-top:-23px}
+svg,input{display:block;width:100%;accent-color:#121212}
+input{cursor:pointer;margin:12px 0;height:32px}
+output{display:block;font:600 19px/1.7 "Shippori Mincho",serif}
+summary{cursor:pointer;font-weight:700;min-height:32px}
 footer{padding-bottom:32px}
