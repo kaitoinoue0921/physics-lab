@@ -181,7 +181,7 @@ def index_page(stat):
     n, q = sum(s[0] for s in stat.values()), sum(s[1] for s in stat.values())
     page = head('Physics Lab｜高校物理', '高校物理を、図と式と問題の見開きで学ぶ。力学・熱・波・電磁気・原子。', '') + f'''
 <body data-field="mech" data-ch="">
-<header class="bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/">トップ</a><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
+<header class="bar home-bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/">トップ</a><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
 <main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。0章から17章には、式がなぜ成り立つかを読む理論の見開きがあります。{len(stat) - 1}章と0章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
