@@ -41,7 +41,7 @@ def head(title, desc, path, up='', css='', js=''):
     return f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{BASE}{path}"><link rel="stylesheet" href="{up}katex/katex.css"><link rel="stylesheet" href="{up}{VER("lab.css")}">{css}
+<link rel="canonical" href="{BASE}{path}"><meta property="og:type" content="website"><meta property="og:site_name" content="小さな実験室"><meta property="og:title" content="{title}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{BASE}{path}"><meta property="og:image" content="https://kaitoinoue0921.github.io/assets/og/physics.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="{up}katex/katex.css"><link rel="stylesheet" href="{up}{VER("lab.css")}">{css}
 <script>{js}try{{var t=localStorage.getItem('physics-lab:theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>'''
 
 def probs(it):
@@ -181,7 +181,7 @@ def index_page(stat):
     n, q = sum(s[0] for s in stat.values()), sum(s[1] for s in stat.values())
     page = head('Physics Lab｜高校物理', '高校物理を、図と式と問題の見開きで学ぶ。力学・熱・波・電磁気・原子。', '') + f'''
 <body data-field="mech" data-ch="">
-<header class="bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
+<header class="bar home-bar"><a class="brand" href="./">PHYSICS LAB</a><span class="cn">高校物理</span><a class="bt" href="/">トップ</a><a class="bt" href="/juken/">他教科</a><button class="bt" id="theme" type="button">明暗</button></header>
 <main class="home"><div class="hero"><h1>高校物理を、見開きでめくる。</h1><p>左のページで図と式を見て、右のページで解く。答えは問題の真下に隠してあります。0章から17章には、式がなぜ成り立つかを読む理論の見開きがあります。{len(stat) - 1}章と0章・見開き{n}枚・{q}問。</p><p><a class="go" id="resume" href="chapters/{ready[0]}.html">はじめる</a></p>{news()}</div>
 {blocks}
 <section class="field" data-field="mech"><h2>動かして見る<small>つまみで時刻を動かす</small></h2><div class="cards"><a class="card" href="velocity.html"><b class="no">▶</b><span><strong>いつ向きが変わる？</strong><small>速度と加速度</small></span></a><a class="card" href="displacement.html"><b class="no">▶</b><span><strong>変位と移動距離</strong><small>面積の足し方</small></span></a></div></section>
