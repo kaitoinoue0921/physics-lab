@@ -19,7 +19,8 @@ var th=D.getElementById('theme');
 th&&th.addEventListener('click',function(){var n=H.dataset.theme==='dark'?'light':'dark';H.dataset.theme=n;try{localStorage.setItem('physics-lab:theme',n)}catch(e){}});
 /* 目次の進み具合 */
 var done=marks('done');
-$$('.card[data-ids]').forEach(function(c){var a=c.dataset.ids.split(' '),n=a.filter(function(i){return done[i]}).length;c.querySelector('.meter i').style.width=n/a.length*100+'%';if(n)c.querySelector('em').textContent+='・理解した '+n});
+function cards(){var o=marks('done');$$('.card[data-ids]').forEach(function(c){var a=c.dataset.ids.split(' '),n=a.filter(function(i){return o[i]}).length,e=c.querySelector('em');c.querySelector('.meter i').style.width=n/a.length*100+'%';if(!e.dataset.t)e.dataset.t=e.textContent;e.textContent=e.dataset.t+(n?'・理解した '+n:'')})}
+cards();window.addEventListener('storage',cards);
 var last=get(LAST,null),rs=D.getElementById('resume');
 if(rs&&last&&/^[a-z]+\.html#[\w-]+$/.test(last.u)){rs.href='chapters/'+last.u;rs.textContent='つづきから：'+last.t}
 var sp=$$('.spread');if(!sp.length)return;
@@ -114,3 +115,5 @@ D.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX
 addEventListener('beforeprint',function(){sp.forEach(math);$$('details').forEach(function(d){d.open=true})});
 sync();fromHash();
 })();
+/* 合言葉を設定した端末だけ、印をほかの端末とそろえる（/juken/sync/） */
+(function(){try{if(/^http/.test(location.protocol)&&localStorage.getItem('marks-sync:v1')){var s=document.createElement('script');s.src='/assets/marks.js';document.head.appendChild(s)}}catch(e){}})();
