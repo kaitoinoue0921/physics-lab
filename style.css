@@ -1,6 +1,6 @@
 /* 「動かして見る」の2ページ。色と書体は look.css と同じ */
 *{box-sizing:border-box}
-body{margin:auto;max-width:900px;padding:22px max(4vw,16px);color:#121212;background:#fff;font:16px/1.85 "Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+body{margin:auto;max-width:900px;padding:22px max(4vw,16px);color:#121212;background:#f6f3ec;font:16px/1.85 "Zen Kaku Gothic New","Hiragino Sans",sans-serif}
 header,nav,footer{display:flex;justify-content:space-between;align-items:center}
 header{border-bottom:1px solid rgba(18,18,18,.14);padding-bottom:14px}header b{font:400 13px/1.7 "JetBrains Mono",monospace;letter-spacing:.1em}
 nav{margin:0 0 34px;gap:18px;justify-content:flex-start}
