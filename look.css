@@ -1,8 +1,8 @@
 /* 見た目の決まり「見開き」（2026-12-29）。公開サイトのトップ「小さな実験室」の書体・線・余白にそろえる。
-   白と墨だけ、明朝の題と要点、1pxの線、角丸と影なし。図の色（力＝赤、速度＝青、加速度＝橙、強調＝緑）は変えない。
+   ベージュの地（#f6f3ec。2026-12-30 本人「公開サイトも同じ色に」）と墨だけ、明朝の題と要点、1pxの線、角丸と影なし。図の色（力＝赤、速度＝青、加速度＝橙、強調＝緑）は変えない。
    lab.css はほかの教科も読むので、物理のページだけの見た目はここに書く。 */
 :root[data-look]{--min:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--gothic:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
-:root[data-look]:not([data-theme=dark]){--bg:#fff;--paper:#fff;--figbg:#fff;--ink:#121212;--sub:#626262;--line:rgba(18,18,18,.14);--soft:transparent;--hl:transparent;--mk:rgba(18,18,18,.1)}
+:root[data-look]:not([data-theme=dark]){--bg:#f6f3ec;--paper:#f6f3ec;--figbg:#f6f3ec;--ink:#121212;--sub:#626262;--line:rgba(18,18,18,.14);--soft:transparent;--hl:transparent;--mk:rgba(18,18,18,.1)}
 :root[data-look][data-theme=dark]{--bg:#131313;--paper:#131313;--figbg:#131313;--ink:#f1f1ef;--sub:#a6a6a3;--line:rgba(255,255,255,.2);--soft:transparent;--hl:transparent;--mk:rgba(255,255,255,.16)}
 :root[data-look] body{--ac:var(--ink);--acs:transparent;background:var(--bg);font-family:var(--gothic);line-height:1.8}
 :root[data-look] body :not(svg *,.katex *){border-radius:0;box-shadow:none}
